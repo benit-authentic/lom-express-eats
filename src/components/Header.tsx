@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useCartStore } from '@/stores/cartStore';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
+import logoCheft from '@/assets/logo-cheft.png';
 
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -22,8 +23,12 @@ export const Header = () => {
     <header className="sticky top-0 z-50 glass">
       <div className="container flex items-center justify-between h-16">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2">
-          <span className="text-2xl">🍽️</span>
+        <Link to="/" className="flex items-center gap-3">
+          <img 
+            src={logoCheft} 
+            alt="Logo Cheft" 
+            className="h-10 w-auto object-contain"
+          />
           <span className="font-bold text-lg text-foreground">
             Lomé Food <span className="text-primary">Express</span>
           </span>

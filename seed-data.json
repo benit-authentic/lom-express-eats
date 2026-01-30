@@ -1,0 +1,195 @@
+{
+  "menuItems": [
+    {
+      "name": "Riz sauce arachide",
+      "description": "Délicieux riz blanc accompagné de notre sauce arachide maison, le plat préféré des Togolais",
+      "price": 1500,
+      "category": "Plats",
+      "isAvailable": true,
+      "isFeatured": true,
+      "preparationTime": 20,
+      "image": "https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=600"
+    },
+    {
+      "name": "Poulet braisé",
+      "description": "Poulet fermier grillé aux épices africaines, servi avec alloco",
+      "price": 3500,
+      "category": "Grillades",
+      "isAvailable": true,
+      "isFeatured": true,
+      "preparationTime": 30,
+      "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600"
+    },
+    {
+      "name": "Fufu + sauce graine",
+      "description": "Fufu traditionnel accompagné de sauce graine aux crabes frais",
+      "price": 2500,
+      "category": "Plats",
+      "isAvailable": true,
+      "isFeatured": false,
+      "preparationTime": 25,
+      "image": "https://images.unsplash.com/photo-1574484284002-952d92456975?w=600"
+    },
+    {
+      "name": "Poisson braisé",
+      "description": "Tilapia frais grillé aux épices locales, servi avec atiéké",
+      "price": 4500,
+      "category": "Grillades",
+      "isAvailable": true,
+      "isFeatured": false,
+      "preparationTime": 35,
+      "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600"
+    },
+    {
+      "name": "Jus de bissap",
+      "description": "Boisson rafraîchissante à base de fleurs d'hibiscus",
+      "price": 500,
+      "category": "Boissons",
+      "isAvailable": true,
+      "isFeatured": false,
+      "image": "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600"
+    },
+    {
+      "name": "Alloco",
+      "description": "Bananes plantain frites dorées, croustillantes à souhait",
+      "price": 800,
+      "category": "Accompagnements",
+      "isAvailable": true,
+      "isFeatured": false,
+      "image": "https://images.unsplash.com/photo-1528751014936-863e6e7a319c?w=600"
+    },
+    {
+      "name": "Akpan",
+      "description": "Boisson traditionnelle togolaise à base de maïs fermenté",
+      "price": 400,
+      "category": "Boissons",
+      "isAvailable": false,
+      "isFeatured": false,
+      "image": "https://images.unsplash.com/photo-1481671703460-040cb8a2d909?w=600"
+    },
+    {
+      "name": "Akoumé + sauce gombo",
+      "description": "Pâte de maïs avec sauce gombo fraîche et poisson fumé",
+      "price": 1800,
+      "category": "Plats",
+      "isAvailable": true,
+      "isFeatured": false,
+      "preparationTime": 20,
+      "image": "https://images.unsplash.com/photo-1567982047351-76b6f93e38ee?w=600"
+    },
+    {
+      "name": "Tchakpalo",
+      "description": "Bière traditionnelle togolaise fermentée",
+      "price": 800,
+      "category": "Boissons",
+      "isAvailable": true,
+      "isFeatured": false,
+      "image": "https://images.unsplash.com/photo-1481671703460-040cb8a2d909?w=600"
+    },
+    {
+      "name": "Gboma dessi",
+      "description": "Légumes feuilles traditionnels avec poisson fumé",
+      "price": 2000,
+      "category": "Plats",
+      "isAvailable": true,
+      "isFeatured": false,
+      "preparationTime": 25,
+      "image": "https://images.unsplash.com/photo-1567982047351-76b6f93e38ee?w=600"
+    },
+    {
+      "name": "Porc épicé",
+      "description": "Porc mariné aux épices locales, grillé à la perfection",
+      "price": 4000,
+      "category": "Grillades",
+      "isAvailable": true,
+      "isFeatured": true,
+      "preparationTime": 35,
+      "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600"
+    },
+    {
+      "name": "Atiéké poisson",
+      "description": "Semoule de manioc accompagnée de poisson frit",
+      "price": 3000,
+      "category": "Plats",
+      "isAvailable": true,
+      "isFeatured": false,
+      "preparationTime": 20,
+      "image": "https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=600"
+    }
+  ],
+  "zones": [
+    {
+      "name": "Hédzranawoé",
+      "deliveryFee": 500,
+      "isActive": true
+    },
+    {
+      "name": "Tokoin",
+      "deliveryFee": 500,
+      "isActive": true
+    },
+    {
+      "name": "Bè",
+      "deliveryFee": 500,
+      "isActive": true
+    },
+    {
+      "name": "Adidogomé",
+      "deliveryFee": 1000,
+      "isActive": true
+    },
+    {
+      "name": "Agoè",
+      "deliveryFee": 1000,
+      "isActive": true
+    },
+    {
+      "name": "Kégué",
+      "deliveryFee": 1000,
+      "isActive": true
+    },
+    {
+      "name": "Nyékonakpoè",
+      "deliveryFee": 1500,
+      "isActive": true
+    },
+    {
+      "name": "Kodjoviakopé",
+      "deliveryFee": 1500,
+      "isActive": true
+    }
+  ],
+  "sampleUsers": [
+    {
+      "name": "Restaurant Admin",
+      "phone": "+22890000001",
+      "email": "restaurant@lomefood.tg",
+      "password": "Restaurant123!",
+      "role": "restaurant"
+    },
+    {
+      "name": "Kofi Mensah",
+      "phone": "+22890123456",
+      "email": "kofi@example.com",
+      "password": "Client123!",
+      "role": "client",
+      "loyaltyPoints": 150
+    },
+    {
+      "name": "Ama Koffi",
+      "phone": "+22890234567",
+      "email": "ama@example.com",
+      "password": "Client123!",
+      "role": "client",
+      "loyaltyPoints": 250
+    },
+    {
+      "name": "Edem Agbéko",
+      "phone": "+22890345678",
+      "email": "edem@example.com",
+      "password": "Client123!",
+      "role": "client",
+      "loyaltyPoints": 80
+    }
+  ]
+}

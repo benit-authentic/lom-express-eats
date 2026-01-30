@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, MapPin, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import heroFood from '@/assets/hero-food.jpg';
+import logoCheft from '@/assets/logo-cheft.png';
 
 const features = [
   {
@@ -178,13 +179,27 @@ const Index = () => {
       {/* Footer */}
       <footer className="py-8 bg-foreground">
         <div className="container text-center text-primary-foreground/60 text-sm">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <span className="text-2xl">🍽️</span>
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <img 
+              src={logoCheft} 
+              alt="Logo Cheft" 
+              className="h-8 w-auto object-contain"
+            />
             <span className="font-bold text-primary-foreground">
               Lomé Food Express
             </span>
           </div>
-          <p>© 2026 Lomé Food Express. Fait avec ❤️ au Togo.</p>
+          <p className="text-xs text-primary-foreground/40">
+            Développé par{' '}
+            <a 
+              href="https://www.linkedin.com/in/benit-edouh-sewa/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hover:text-primary transition-colors"
+            >
+              Bénit EDOUH-SEWA
+            </a>
+          </p>
         </div>
       </footer>
     </div>

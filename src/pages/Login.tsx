@@ -5,6 +5,7 @@ import { PhoneInput } from '@/components/ui/PhoneInput';
 import { useAuthStore } from '@/stores/authStore';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import logoCheft from '@/assets/logo-cheft.png';
 
 type AuthMode = 'login' | 'register';
 
@@ -96,7 +97,13 @@ const Login = () => {
         <div className="w-full max-w-md space-y-8 animate-fade-up">
           {/* Logo */}
           <div className="text-center">
-            <div className="text-5xl mb-4">🍽️</div>
+            <div className="flex justify-center mb-4">
+              <img 
+                src={logoCheft} 
+                alt="Logo Lomé Food Express" 
+                className="h-16 w-auto object-contain"
+              />
+            </div>
             <h1 className="text-2xl font-bold text-foreground">
               {mode === 'login' ? 'Bon retour !' : 'Créer un compte'}
             </h1>
