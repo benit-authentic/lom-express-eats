@@ -1,1 +1,0 @@
-le guide du frontend est dans .me/FRONTEND_GUIDE.md et toute la description du projet est dans .me/description_projet.md
