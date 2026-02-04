@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import logoCheft from '@/assets/logo-cheft.png';
+import { authService } from '@/api';
 
 type AuthMode = 'login' | 'register';
 
@@ -47,31 +48,53 @@ const Login = () => {
     
     setIsLoading(true);
     
-    // Simulate API call - in real app, this would connect to the backend
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      let result;
       
-      // Mock response
-      const mockUser = {
-        id: '1',
-        name: mode === 'register' ? name : 'Jean Dupont',
-        phone: `+228${phone}`,
-        role: 'client' as const,
-        loyaltyPoints: 150,
-      };
+      if (mode === 'register') {
+        // Register new user
+        result = await authService.register({
+          name,
+          phone,
+          password,
+        });
+      } else {
+        // Login existing user
+        result = await authService.login({
+          phone,
+          password,
+        });
+      }
       
-      storeLogin(mockUser, 'mock-jwt-token');
+      // Save token and user to store
+      // Le token peut être soit dans result.token (register) soit dans result.data (login)
+      const token = result.token || result.data?.token;
+      const user = result.data.user;
+      
+      storeLogin(user, token);
+      localStorage.setItem('token', token);
       
       toast({
         title: mode === 'login' ? 'Connexion réussie' : 'Inscription réussie',
-        description: `Bienvenue ${mockUser.name} !`,
+        description: `Bienvenue ${user.name} !`,
       });
       
-      navigate('/menu');
+      // Redirect based on role
+      if (user.role === 'restaurant' || user.role === 'admin') {
+        navigate('/dashboard');
+      } else {
+        // Client : rediriger vers le menu
+        navigate('/menu');
+      }
     } catch (error) {
+      console.error('Auth error:', error);
+      const errorMessage = error instanceof Error && 'response' in error 
+        ? (error as { response?: { data?: { message?: string } } }).response?.data?.message 
+        : 'Une erreur est survenue. Veuillez réessayer.';
+      
       toast({
         title: 'Erreur',
-        description: 'Une erreur est survenue. Veuillez réessayer.',
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {

@@ -1,6 +1,9 @@
 import { Plus, Clock } from 'lucide-react';
 import { MenuItem } from '@/types';
 import { useCartStore } from '@/stores/cartStore';
+import { useAuthStore } from '@/stores/authStore';
+import { useNavigate } from 'react-router-dom';
+import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 interface MenuCardProps {
@@ -9,8 +12,10 @@ interface MenuCardProps {
 }
 
 export const MenuCard = ({ item, className }: MenuCardProps) => {
+  const navigate = useNavigate();
   const addItem = useCartStore((state) => state.addItem);
   const cartItems = useCartStore((state) => state.items);
+  const { isAuthenticated } = useAuthStore();
   
   const quantityInCart = cartItems.find(
     (cartItem) => cartItem.menuItem._id === item._id
@@ -23,6 +28,24 @@ export const MenuCard = ({ item, className }: MenuCardProps) => {
     }).format(price) + ' FCFA';
   };
 
+  const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: 'Connexion requise',
+        description: 'Connectez-vous pour commander',
+        variant: 'destructive',
+      });
+      navigate('/login');
+      return;
+    }
+    
+    addItem(item);
+    toast({
+      title: 'Ajouté au panier',
+      description: `${item.name} ajouté`,
+    });
+  };
+
   return (
     <div
       className={cn(
@@ -33,9 +56,9 @@ export const MenuCard = ({ item, className }: MenuCardProps) => {
     >
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-        {item.image ? (
+        {item.imageUrl ? (
           <img
-            src={item.image}
+            src={item.imageUrl}
             alt={item.name}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
@@ -95,7 +118,7 @@ export const MenuCard = ({ item, className }: MenuCardProps) => {
           
           {item.isAvailable && (
             <button
-              onClick={() => addItem(item)}
+              onClick={handleAddToCart}
               className={cn(
                 "relative flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all duration-200",
                 "bg-primary text-primary-foreground hover:bg-primary/90",

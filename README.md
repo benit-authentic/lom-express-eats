@@ -1,53 +1,348 @@
-# Express Eats
+<div align="center">
+  <h1>🍽️ Lom Express Eats</h1>
+  <p><strong>Plateforme de livraison de repas en temps réel</strong></p>
+  
+  [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue?logo=typescript)](https://www.typescriptlang.org/)
+  [![React](https://img.shields.io/badge/React-18-61dafb?logo=react)](https://reactjs.org/)
+  [![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite)](https://vitejs.dev/)
+  [![Socket.io](https://img.shields.io/badge/Socket.io-4-010101?logo=socket.io)](https://socket.io/)
+  [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
+</div>
 
-## Project info
+---
 
-Application de livraison de repas.
+## 📋 Table des matières
 
-## How can I edit this code?
+- [À propos](#-à-propos)
+- [Fonctionnalités](#-fonctionnalités)
+- [Technologies](#-technologies)
+- [Prérequis](#-prérequis)
+- [Installation](#-installation)
+- [Configuration](#-configuration)
+- [Scripts disponibles](#-scripts-disponibles)
+- [Structure du projet](#-structure-du-projet)
+- [API & WebSocket](#-api--websocket)
+- [Contribution](#-contribution)
+- [License](#-license)
 
-**Use your preferred IDE**
+---
 
-Clone this repo and push changes.
+## 🎯 À propos
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+**Lom Express Eats** est une application web moderne de livraison de repas développée pour le marché togolais. Elle offre une expérience utilisateur fluide avec des notifications en temps réel, un système de fidélité intégré, et une gestion intelligente des zones de livraison.
 
-Follow these steps:
+### Cas d'usage
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+- **Clients** : Commander des repas, suivre la livraison en temps réel, accumuler des points de fidélité
+- **Restaurant** : Gérer le menu, recevoir et traiter les commandes, suivre les statistiques
+- **Administrateurs** : Modération utilisateurs, gestion des zones, programme de fidélité
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+---
 
-# Step 3: Install the necessary dependencies.
-npm i
+## ✨ Fonctionnalités
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### 🛒 Côté Client
+
+- 🍕 **Menu interactif** avec catégories et filtres
+- 🛍️ **Panier intelligent** avec calcul automatique des frais de livraison
+- 📍 **Livraison GPS** ou sélection manuelle de zone
+- 📱 **Suivi en temps réel** des commandes avec notifications sonores
+- ⭐ **Programme de fidélité** avec accumulation de points
+- 🔔 **Notifications WebSocket** instantanées
+
+### 🏪 Côté Restaurant/Admin
+
+- 📊 **Dashboard complet** avec statistiques (CA, commandes, clients)
+- 🍽️ **Gestion du menu** (CRUD items, disponibilité, images Cloudinary)
+- 📦 **Gestion des commandes** avec workflow (pending → accepted → preparing → delivering → delivered)
+- 🗺️ **Gestion des zones** de livraison avec tarifs personnalisés
+- 👥 **Modération utilisateurs** (ban/unban, statistiques)
+- 🏆 **Leaderboard** du programme de fidélité avec réinitialisation saisonnière
+- 📄 **Export PDF** des commandes
+- 🔔 **Alertes sonores** pour nouvelles commandes
+
+### 🔐 Sécurité & Auth
+
+- 🔑 **Authentification JWT** avec refresh tokens
+- 👤 **3 rôles** : `client`, `restaurant`, `admin`
+- 🛡️ **Routes protégées** avec vérification de rôle
+- 🔒 **Persistance** du state d'authentification (Zustand + localStorage)
+
+---
+
+## 🛠️ Technologies
+
+### Frontend
+
+| Technologie | Version | Usage |
+|------------|---------|-------|
+| **React** | 18.3 | UI framework |
+| **TypeScript** | 5.5 | Typage statique |
+| **Vite** | 5.4 | Build tool & dev server |
+| **Tailwind CSS** | 3.4 | Styling |
+| **shadcn/ui** | Latest | Composants UI |
+| **Zustand** | 4.5 | State management |
+| **React Router** | 6.26 | Routing |
+| **Socket.io Client** | 4.7 | WebSocket temps réel |
+| **Axios** | 1.7 | HTTP client |
+| **Lucide React** | Latest | Icônes |
+
+### Backend (Séparé)
+
+- Node.js + Express
+- MongoDB + Mongoose
+- Socket.io serveur
+- JWT authentication
+- Cloudinary (upload images)
+
+---
+
+## 📦 Prérequis
+
+- **Node.js** >= 18.x ([installer avec nvm](https://github.com/nvm-sh/nvm))
+- **npm** >= 9.x
+- **Backend API** en cours d'exécution sur `http://localhost:5000`
+
+---
+
+## 🚀 Installation
+
+### 1. Cloner le repository
+
+```bash
+git clone https://github.com/votre-username/lom-express-eats.git
+cd lom-express-eats
+```
+
+### 2. Installer les dépendances
+
+```bash
+npm install
+```
+
+### 3. Configurer les variables d'environnement
+
+Créez un fichier `.env` à la racine du projet :
+
+```env
+# API Configuration
+VITE_API_URL=http://localhost:5000/api
+VITE_SOCKET_URL=http://localhost:5000
+
+# Optional: API timeout
+VITE_API_TIMEOUT=10000
+```
+
+### 4. Démarrer le serveur de développement
+
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+L'application sera accessible sur **http://localhost:5173**
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+---
 
-**Use GitHub Codespaces**
+## ⚙️ Configuration
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Variables d'environnement
 
-## What technologies are used for this project?
+| Variable | Description | Requis | Défaut |
+|----------|-------------|--------|--------|
+| `VITE_API_URL` | URL de l'API backend | ✅ | `http://localhost:5000/api` |
+| `VITE_SOCKET_URL` | URL du serveur Socket.io | ✅ | `http://localhost:5000` |
+| `VITE_API_TIMEOUT` | Timeout des requêtes API (ms) | ❌ | `10000` |
 
-This project is built with:
+### Comptes de test
 
-- Vite
-- TypeScript
+#### Client
+```
+Téléphone : +22888888888
+(Créé lors de la première connexion)
+```
+
+#### Restaurant/Admin
+```
+Configuré dans le backend
+```
+
+---
+
+## 📜 Scripts disponibles
+
+```bash
+# Développement avec hot reload
+npm run dev
+
+# Build de production
+npm run build
+
+# Prévisualiser le build de production
+npm run preview
+
+# Linter (ESLint)
+npm run lint
+
+# Tests (Vitest)
+npm run test
+
+# Tests en mode watch
+npm run test:watch
+
+# Coverage des tests
+npm run test:coverage
+```
+
+---
+
+## 📁 Structure du projet
+
+```
+lom-express-eats/
+├── public/              # Assets statiques
+│   └── robots.txt
+├── src/
+│   ├── api/            # Services API
+│   │   ├── axios.ts           # Configuration Axios
+│   │   ├── auth.service.ts    # Auth endpoints
+│   │   ├── menu.service.ts    # Menu endpoints
+│   │   ├── orders.service.ts  # Orders endpoints
+│   │   └── other.services.ts  # Admin/zones endpoints
+│   ├── assets/         # Images, fonts
+│   ├── components/     # Composants React
+│   │   ├── ui/                # shadcn/ui components
+│   │   ├── CartSummary.tsx
+│   │   ├── Header.tsx
+│   │   ├── MenuCard.tsx
+│   │   ├── OrderCard.tsx
+│   │   ├── ProtectedRoute.tsx
+│   │   ├── MenuManagement.tsx
+│   │   ├── ZonesManagement.tsx
+│   │   ├── UsersManagement.tsx
+│   │   └── LeaderboardView.tsx
+│   ├── hooks/          # Custom hooks
+│   │   ├── use-mobile.tsx
+│   │   └── use-toast.ts
+│   ├── lib/            # Utilitaires
+│   │   ├── utils.ts
+│   │   └── notification-sound.ts
+│   ├── pages/          # Pages/Routes
+│   │   ├── Index.tsx          # Landing page
+│   │   ├── Login.tsx          # Authentification
+│   │   ├── Menu.tsx           # Catalogue
+│   │   ├── Cart.tsx           # Panier & checkout
+│   │   ├── MyOrders.tsx       # Suivi commandes (client)
+│   │   ├── Dashboard.tsx      # Dashboard admin/restaurant
+│   │   └── NotFound.tsx
+│   ├── socket/         # WebSocket
+│   │   └── socket.ts          # Socket.io client
+│   ├── stores/         # State management (Zustand)
+│   │   ├── authStore.ts
+│   │   └── cartStore.ts
+│   ├── test/           # Tests
+│   │   ├── setup.ts
+│   │   └── example.test.ts
+│   ├── types/          # TypeScript types
+│   │   └── index.ts
+│   ├── App.tsx         # Composant racine
+│   ├── main.tsx        # Point d'entrée
+│   └── index.css       # Styles globaux
+├── .env.example        # Template variables d'env
+├── .gitignore
+├── components.json     # Config shadcn/ui
+├── eslint.config.js    # Config ESLint
+├── package.json
+├── postcss.config.js
+├── tailwind.config.ts  # Config Tailwind
+├── tsconfig.json       # Config TypeScript
+├── vite.config.ts      # Config Vite
+└── vitest.config.ts    # Config Vitest
+```
+
+---
+
+## 🔌 API & WebSocket
+
+### API REST Endpoints
+
+Documentation complète : `.me/API_ENDPOINTS.md`
+
+**Authentification**
+- `POST /api/auth/login` - Connexion
+- `POST /api/auth/refresh` - Refresh token
+
+**Menu**
+- `GET /api/menu` - Liste des items
+- `POST /api/menu` - Créer item (admin)
+- `PATCH /api/menu/:id` - Modifier item (admin)
+- `DELETE /api/menu/:id` - Supprimer item (admin)
+
+**Commandes**
+- `POST /api/orders` - Créer commande
+- `GET /api/orders` - Liste commandes (restaurant)
+- `GET /api/orders/my-orders` - Mes commandes (client)
+- `PATCH /api/orders/:id/status` - Modifier statut (restaurant)
+
+**Zones & Admin**
+- `GET /api/zones` - Liste zones
+- `POST /api/zones` - Créer zone (admin)
+- `GET /api/users` - Liste utilisateurs (admin)
+- `GET /api/stats/dashboard` - Statistiques (admin)
+
+### WebSocket Events
+
+Documentation complète : `.me/SOCKET_IO_FRONTEND_GUIDE.md`
+
+**Salles (Rooms)**
+- `customer-{userId}` : Notifications client
+- `restaurant-owner-{ownerId}` : Notifications restaurant
+
+**Événements**
+- `newOrder` → Restaurant (nouvelle commande)
+- `orderStatusUpdate` → Client (changement statut)
+- `loyaltyPointsUpdate` → Client (points gagnés)
+- `menuItemUpdate` → Restaurant (disponibilité item)
+
+---
+
+## 👨‍💻 Contribution
+
+Les contributions sont les bienvenues ! Veuillez suivre ces étapes :
+
+1. **Fork** le projet
+2. **Créer** une branche (`git checkout -b feature/AmazingFeature`)
+3. **Commit** vos changements (`git commit -m 'Add: Amazing feature'`)
+4. **Push** vers la branche (`git push origin feature/AmazingFeature`)
+5. **Ouvrir** une Pull Request
+
+### Conventions de code
+
+- **ESLint** : Respecter la config (`.eslintrc`)
+- **TypeScript** : Typage strict activé
+- **Commits** : Format conventionnel (`feat:`, `fix:`, `docs:`, etc.)
+- **Tests** : Ajouter des tests pour les nouvelles fonctionnalités
+
+---
+
+## 📄 License
+
+Ce projet est sous license **MIT**. Voir le fichier `LICENSE` pour plus de détails.
+
+---
+
+## 📞 Contact & Support
+
+- **Issues** : [GitHub Issues](https://github.com/votre-username/lom-express-eats/issues)
+- **Documentation API** : `.me/API_ENDPOINTS.md`
+- **Guide WebSocket** : `.me/SOCKET_IO_FRONTEND_GUIDE.md`
+- **Guide Frontend** : `.me/FRONTEND_GUIDE.md`
+
+---
+
+<div align="center">
+  <p>Développé avec ❤️ pour le marché togolais</p>
+  <p>⭐ N'oubliez pas de star le projet si vous l'aimez !</p>
+</div>
 - React
 - shadcn-ui
 - Tailwind CSS

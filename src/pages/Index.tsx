@@ -1,6 +1,8 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { ArrowRight, Clock, MapPin, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
+import { useAuthStore } from '@/stores/authStore';
 import heroFood from '@/assets/hero-food.jpg';
 import logoCheft from '@/assets/logo-cheft.png';
 
@@ -35,6 +37,16 @@ const popularDishes = [
 ];
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuthStore();
+
+  // Rediriger vers le menu si déjà connecté
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/menu');
+    }
+  }, [isAuthenticated, navigate]);
+
   return (
     <div className="min-h-screen bg-background">
       <Header />

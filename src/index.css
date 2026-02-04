@@ -1,10 +1,9 @@
+/* Lomé Food Express Design System */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Lomé Food Express Design System */
-
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
@@ -166,7 +165,7 @@
     @apply bg-warning/15 text-warning;
   }
 
-  .status-confirmed {
+  .status-accepted {
     @apply bg-secondary/15 text-secondary;
   }
 

@@ -1,109 +1,60 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Search, Filter } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { MenuCard } from '@/components/MenuCard';
 import { CartSummary } from '@/components/CartSummary';
 import { MenuItem } from '@/types';
 import { cn } from '@/lib/utils';
+import { menuService } from '@/api';
+import { toast } from '@/hooks/use-toast';
 
-// Mock data - would come from API
-const mockMenuItems: MenuItem[] = [
-  {
-    _id: '1',
-    name: 'Riz sauce arachide',
-    description: 'Délicieux riz blanc accompagné de notre sauce arachide maison, le plat préféré des Togolais',
-    price: 1500,
-    category: 'Plats',
-    isAvailable: true,
-    isFeatured: true,
-    preparationTime: 20,
-    image: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=600',
-  },
-  {
-    _id: '2',
-    name: 'Poulet braisé',
-    description: 'Poulet fermier grillé aux épices africaines, servi avec alloco',
-    price: 3500,
-    category: 'Grillades',
-    isAvailable: true,
-    isFeatured: true,
-    preparationTime: 30,
-    image: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600',
-  },
-  {
-    _id: '3',
-    name: 'Fufu + sauce graine',
-    description: 'Fufu traditionnel accompagné de sauce graine aux crabes frais',
-    price: 2500,
-    category: 'Plats',
-    isAvailable: true,
-    preparationTime: 25,
-    image: 'https://images.unsplash.com/photo-1574484284002-952d92456975?w=600',
-  },
-  {
-    _id: '4',
-    name: 'Poisson braisé',
-    description: 'Tilapia frais grillé aux épices locales, servi avec atiéké',
-    price: 4500,
-    category: 'Grillades',
-    isAvailable: true,
-    preparationTime: 35,
-    image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600',
-  },
-  {
-    _id: '5',
-    name: 'Jus de bissap',
-    description: 'Boisson rafraîchissante à base de fleurs d\'hibiscus',
-    price: 500,
-    category: 'Boissons',
-    isAvailable: true,
-    image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600',
-  },
-  {
-    _id: '6',
-    name: 'Alloco',
-    description: 'Bananes plantain frites dorées, croustillantes à souhait',
-    price: 800,
-    category: 'Accompagnements',
-    isAvailable: true,
-    image: 'https://images.unsplash.com/photo-1528751014936-863e6e7a319c?w=600',
-  },
-  {
-    _id: '7',
-    name: 'Akpan',
-    description: 'Boisson traditionnelle togolaise à base de maïs fermenté',
-    price: 400,
-    category: 'Boissons',
-    isAvailable: false,
-    image: 'https://images.unsplash.com/photo-1481671703460-040cb8a2d909?w=600',
-  },
-  {
-    _id: '8',
-    name: 'Akoumé + sauce gombo',
-    description: 'Pâte de maïs avec sauce gombo fraîche et poisson fumé',
-    price: 1800,
-    category: 'Plats',
-    isAvailable: true,
-    preparationTime: 20,
-    image: 'https://images.unsplash.com/photo-1567982047351-76b6f93e38ee?w=600',
-  },
+const categories = [
+  { label: 'Tout', value: '' },
+  { label: 'Plats', value: 'plat' },
+  { label: 'Grillades', value: 'grillade' },
+  { label: 'Accompagnements', value: 'accompagnement' },
+  { label: 'Packs', value: 'pack' },
+  { label: 'Boissons', value: 'boisson' },
+  { label: 'Desserts', value: 'dessert' },
 ];
-
-const categories = ['Tout', 'Plats', 'Grillades', 'Accompagnements', 'Boissons'];
 
 const Menu = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('Tout');
+  const [selectedCategory, setSelectedCategory] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch menu items from API
+  useEffect(() => {
+    const fetchMenu = async () => {
+      try {
+        setIsLoading(true);
+        const params = selectedCategory ? { category: selectedCategory } : undefined;
+        const response = await menuService.getMenu(params);
+        setMenuItems(response.data.menuItems || []);
+      } catch (error) {
+        console.error('Error fetching menu:', error);
+        toast({
+          title: 'Erreur',
+          description: 'Impossible de charger le menu. Veuillez réessayer.',
+          variant: 'destructive',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchMenu();
+  }, [selectedCategory]);
 
   const filteredItems = useMemo(() => {
-    return mockMenuItems.filter((item) => {
+    return menuItems.filter((item) => {
       const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.description.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = selectedCategory === 'Tout' || item.category === selectedCategory;
-      return matchesSearch && matchesCategory;
+      return matchesSearch;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [menuItems, searchQuery]);
 
   const featuredItems = filteredItems.filter((item) => item.isFeatured);
   const regularItems = filteredItems.filter((item) => !item.isFeatured);
@@ -145,16 +96,16 @@ const Menu = () => {
         )}>
           {categories.map((category) => (
             <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
+              key={category.value}
+              onClick={() => setSelectedCategory(category.value)}
               className={cn(
                 "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
-                selectedCategory === category
+                selectedCategory === category.value
                   ? "bg-primary text-primary-foreground"
                   : "bg-card border border-border hover:border-primary"
               )}
             >
-              {category}
+              {category.label}
             </button>
           ))}
         </div>
@@ -169,16 +120,16 @@ const Menu = () => {
               </h3>
               {categories.map((category) => (
                 <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
+                  key={category.value}
+                  onClick={() => setSelectedCategory(category.value)}
                   className={cn(
                     "block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors",
-                    selectedCategory === category
+                    selectedCategory === category.value
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
-                  {category}
+                  {category.label}
                 </button>
               ))}
             </div>
@@ -187,7 +138,7 @@ const Menu = () => {
           {/* Main content */}
           <div className="flex-1">
             {/* Featured section */}
-            {featuredItems.length > 0 && selectedCategory === 'Tout' && !searchQuery && (
+            {featuredItems.length > 0 && selectedCategory === '' && !searchQuery && (
               <section className="mb-8">
                 <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                   ⭐ Les plus populaires
@@ -202,10 +153,10 @@ const Menu = () => {
 
             {/* All items */}
             <section>
-              {searchQuery || selectedCategory !== 'Tout' ? (
+              {searchQuery || selectedCategory !== '' ? (
                 <h2 className="text-xl font-bold text-foreground mb-4">
                   {filteredItems.length} résultat{filteredItems.length > 1 ? 's' : ''}
-                  {selectedCategory !== 'Tout' && ` dans "${selectedCategory}"`}
+                  {selectedCategory !== '' && ` dans "${categories.find(c => c.value === selectedCategory)?.label}"`}
                 </h2>
               ) : (
                 <h2 className="text-xl font-bold text-foreground mb-4">
@@ -213,14 +164,18 @@ const Menu = () => {
                 </h2>
               )}
 
-              {filteredItems.length === 0 ? (
+              {isLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                </div>
+              ) : filteredItems.length === 0 ? (
                 <div className="text-center py-16">
                   <div className="text-5xl mb-4">🔍</div>
                   <p className="text-muted-foreground">Aucun plat trouvé</p>
                   <button
                     onClick={() => {
                       setSearchQuery('');
-                      setSelectedCategory('Tout');
+                      setSelectedCategory('');
                     }}
                     className="mt-4 text-primary font-medium hover:underline"
                   >
@@ -229,7 +184,7 @@ const Menu = () => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {(searchQuery || selectedCategory !== 'Tout' ? filteredItems : regularItems).map((item) => (
+                  {(searchQuery || selectedCategory !== '' ? filteredItems : regularItems).map((item) => (
                     <MenuCard key={item._id} item={item} />
                   ))}
                 </div>

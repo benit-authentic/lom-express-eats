@@ -1,6 +1,7 @@
 // User types
 export interface User {
-  id: string;
+  _id: string;
+  id?: string; // Alias pour _id (certaines réponses API utilisent id au lieu de _id)
   name: string;
   email?: string;
   phone: string;
@@ -27,13 +28,18 @@ export interface MenuItem {
   description: string;
   price: number;
   category: string;
-  image?: string;
+  imageUrl?: string;
+  imagePublicId?: string;
   isAvailable: boolean;
   isFeatured?: boolean;
   preparationTime?: number;
+  isPack?: boolean;
+  tags?: string[];
+  packItems?: string[];
   restaurant?: {
     _id: string;
     name: string;
+    logo?: string;
   };
 }
 
@@ -44,7 +50,12 @@ export interface CartItem {
 }
 
 // Order types
-export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'delivering' | 'delivered' | 'cancelled';
+export type OrderStatus = 'pending' | 'accepted' | 'preparing' | 'delivering' | 'delivered' | 'cancelled';
+
+export interface OrderStatusUpdate {
+  orderId: string;
+  status: string;
+}
 
 export interface Order {
   _id: string;
@@ -52,15 +63,39 @@ export interface Order {
   status: OrderStatus;
   items: {
     menuItem: MenuItem;
+    name?: string;  // API includes item name
     quantity: number;
     price: number;
   }[];
   subtotal: number;
   deliveryFee: number;
-  totalAmount: number;
-  customer: User;
-  deliveryAddress: Address;
-  paymentMethod: 'cash' | 'mobile_money';
+  totalAmount: number;  // API uses totalAmount, not total
+  distance?: number;
+  estimatedDeliveryTime?: number;
+  pointsEarned?: number;
+  customer?: {
+    _id?: string;
+    name: string;
+    phone: string;
+    email?: string;
+  };
+  restaurant?: {
+    _id?: string;
+    name: string;
+    phone?: string;
+    logo?: string;
+  };
+  deliveryAddress: {
+    gpsCoordinates?: {
+      latitude: number;
+      longitude: number;
+    };
+    landmark: string;
+    zone?: string;
+    googleMapsUrl?: string;
+  };
+  paymentMethod: 'cash';
+  paymentStatus?: 'pending' | 'paid' | 'failed';
   notes?: string;
   createdAt: string;
   updatedAt: string;

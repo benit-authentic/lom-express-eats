@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, User, Menu, X, LayoutDashboard } from 'lucide-react';
+import { ShoppingBag, User, Menu, X, LayoutDashboard, Package } from 'lucide-react';
 import { useState } from 'react';
 import { useCartStore } from '@/stores/cartStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -70,6 +70,15 @@ export const Header = () => {
           {/* User / Auth */}
           {isAuthenticated ? (
             <div className="hidden md:flex items-center gap-2">
+              {user?.role === 'client' && (
+                <Link
+                  to="/orders"
+                  className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors"
+                  title="Mes commandes"
+                >
+                  <Package className="h-5 w-5" />
+                </Link>
+              )}
               {user?.role === 'restaurant' && (
                 <Link
                   to="/dashboard"
@@ -131,6 +140,15 @@ export const Header = () => {
             
             {isAuthenticated ? (
               <>
+                {user?.role === 'client' && (
+                  <Link
+                    to="/orders"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  >
+                    Mes commandes
+                  </Link>
+                )}
                 {user?.role === 'restaurant' && (
                   <Link
                     to="/dashboard"

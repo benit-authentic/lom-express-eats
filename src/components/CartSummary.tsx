@@ -6,22 +6,32 @@ import { cn } from '@/lib/utils';
 interface CartSummaryProps {
   className?: string;
   compact?: boolean;
+  deliveryFee?: number | null; // null = pas encore calculé
+  hideTotal?: boolean; // Ne pas afficher le total si pas de frais
+  hideButton?: boolean; // Cacher le bouton Commander
 }
 
-const DELIVERY_FEE = 500; // FCFA
-
-export const CartSummary = ({ className, compact = false }: CartSummaryProps) => {
+export const CartSummary = ({ 
+  className, 
+  compact = false,
+  deliveryFee = null,
+  hideTotal = false,
+  hideButton = false
+}: CartSummaryProps) => {
   const { items, removeItem, updateQuantity, getTotalItems, getSubtotal, clearCart } = useCartStore();
   
   const totalItems = getTotalItems();
   const subtotal = getSubtotal();
-  const total = subtotal + (totalItems > 0 ? DELIVERY_FEE : 0);
+  const total = deliveryFee !== null ? subtotal + deliveryFee : null;
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('fr-TG').format(price) + ' FCFA';
   };
 
   if (compact) {
+    // Compact mode ne montre le total que si deliveryFee est calculé
+    if (total === null) return null;
+    
     return (
       <Link
         to="/cart"
@@ -89,9 +99,9 @@ export const CartSummary = ({ className, compact = false }: CartSummaryProps) =>
               <div key={item.menuItem._id} className="flex gap-3">
                 {/* Image */}
                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-muted shrink-0">
-                  {item.menuItem.image ? (
+                  {item.menuItem.imageUrl ? (
                     <img
-                      src={item.menuItem.image}
+                      src={item.menuItem.imageUrl}
                       alt={item.menuItem.name}
                       className="w-full h-full object-cover"
                     />
@@ -138,31 +148,25 @@ export const CartSummary = ({ className, compact = false }: CartSummaryProps) =>
             ))}
           </div>
 
-          {/* Totals */}
-          <div className="p-4 border-t border-border bg-muted/30 space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Sous-total</span>
-              <span className="font-medium">{formatPrice(subtotal)}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Livraison</span>
-              <span className="font-medium">{formatPrice(DELIVERY_FEE)}</span>
-            </div>
-            <div className="flex justify-between pt-2 border-t border-border">
-              <span className="font-bold">Total</span>
-              <span className="font-bold text-xl text-primary">{formatPrice(total)}</span>
+          {/* Totals - Seulement sous-total */}
+          <div className="p-4 border-t border-border bg-muted/30">
+            <div className="flex justify-between">
+              <span className="font-medium text-foreground">Sous-total</span>
+              <span className="font-bold text-lg text-foreground">{formatPrice(subtotal)}</span>
             </div>
           </div>
 
-          {/* CTA */}
-          <div className="p-4">
-            <Link
-              to="/cart"
-              className="block w-full py-3.5 bg-primary text-primary-foreground text-center font-semibold rounded-xl hover:bg-primary/90 transition-colors"
-            >
-              Commander
-            </Link>
-          </div>
+          {/* CTA - Afficher le bouton uniquement si hideButton=false */}
+          {!hideButton && (
+            <div className="p-4">
+              <Link
+                to="/cart"
+                className="block w-full py-3.5 bg-primary text-primary-foreground text-center font-semibold rounded-xl hover:bg-primary/90 transition-colors"
+              >
+                Commander
+              </Link>
+            </div>
+          )}
         </>
       )}
     </div>

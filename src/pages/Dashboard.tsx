@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -10,129 +10,242 @@ import {
   DollarSign,
   ArrowLeft,
   RefreshCw,
+  MapPin,
+  Trophy,
 } from 'lucide-react';
 import { OrderCard } from '@/components/OrderCard';
-import { Order, OrderStatus, DashboardStats } from '@/types';
+import { MenuManagement } from '@/components/MenuManagement';
+import { ZonesManagement } from '@/components/ZonesManagement';
+import { UsersManagement } from '@/components/UsersManagement';
+import { LeaderboardView } from '@/components/LeaderboardView';
+import { Order, OrderStatus, DashboardStats, OrderStatusUpdate } from '@/types';
 import { cn } from '@/lib/utils';
+import { playNotificationSound } from '@/lib/notification-sound';
 import { toast } from '@/hooks/use-toast';
+import { adminService, ordersService } from '@/api';
+import { subscribeToNewOrders, subscribeToOrderUpdates, unsubscribeFromNewOrders, unsubscribeFromOrderUpdates, initSocket, joinRestaurantRoom } from '@/socket/socket';
+import { useAuthStore } from '@/stores/authStore';
 
-// Mock data
-const mockStats: DashboardStats = {
-  totalUsers: 156,
-  totalOrders: 423,
-  totalMenuItems: 24,
-  pendingOrders: 3,
-  todayRevenue: 45000,
-  todayOrdersCount: 12,
-  monthRevenue: 850000,
-  monthOrdersCount: 215,
-  topItems: [],
-};
-
-const mockOrders: Order[] = [
-  {
-    _id: '1',
-    orderNumber: 'ORD-20260129-001',
-    status: 'pending',
-    items: [
-      { menuItem: { _id: '1', name: 'Riz sauce arachide', description: '', price: 1500, category: 'Plats', isAvailable: true }, quantity: 2, price: 1500 },
-      { menuItem: { _id: '2', name: 'Poulet braisé', description: '', price: 3500, category: 'Grillades', isAvailable: true }, quantity: 1, price: 3500 },
-    ],
-    subtotal: 6500,
-    deliveryFee: 500,
-    totalAmount: 7000,
-    customer: { id: '1', name: 'Kofi Mensah', phone: '+22890123456', role: 'client', loyaltyPoints: 50 },
-    deliveryAddress: { _id: '1', landmark: 'Face à la pharmacie', zone: 'Hédzranawoé', gpsCoordinates: { latitude: 6.1319, longitude: 1.2228 } },
-    paymentMethod: 'cash',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: '2',
-    orderNumber: 'ORD-20260129-002',
-    status: 'preparing',
-    items: [
-      { menuItem: { _id: '3', name: 'Fufu + sauce graine', description: '', price: 2500, category: 'Plats', isAvailable: true }, quantity: 2, price: 2500 },
-    ],
-    subtotal: 5000,
-    deliveryFee: 500,
-    totalAmount: 5500,
-    customer: { id: '2', name: 'Ama Lawson', phone: '+22891234567', role: 'client', loyaltyPoints: 120 },
-    deliveryAddress: { _id: '2', landmark: 'À côté du marché', zone: 'Bè', gpsCoordinates: { latitude: 6.1319, longitude: 1.2228 } },
-    paymentMethod: 'mobile_money',
-    createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: '3',
-    orderNumber: 'ORD-20260129-003',
-    status: 'delivering',
-    items: [
-      { menuItem: { _id: '4', name: 'Poisson braisé', description: '', price: 4500, category: 'Grillades', isAvailable: true }, quantity: 1, price: 4500 },
-      { menuItem: { _id: '5', name: 'Jus de bissap', description: '', price: 500, category: 'Boissons', isAvailable: true }, quantity: 2, price: 500 },
-    ],
-    subtotal: 5500,
-    deliveryFee: 500,
-    totalAmount: 6000,
-    customer: { id: '3', name: 'Yao Kokou', phone: '+22892345678', role: 'client', loyaltyPoints: 80 },
-    deliveryAddress: { _id: '3', landmark: 'Immeuble blanc 3 étages', zone: 'Tokoin', gpsCoordinates: { latitude: 6.1319, longitude: 1.2228 } },
-    paymentMethod: 'cash',
-    createdAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
-
-type TabType = 'overview' | 'orders' | 'menu';
-
-const statCards = [
-  { label: 'Commandes aujourd\'hui', value: mockStats.todayOrdersCount, icon: ShoppingBag, color: 'text-primary' },
-  { label: 'Revenu du jour', value: `${(mockStats.todayRevenue / 1000).toFixed(0)}k FCFA`, icon: DollarSign, color: 'text-success' },
-  { label: 'En attente', value: mockStats.pendingOrders, icon: Clock, color: 'text-warning' },
-  { label: 'Clients', value: mockStats.totalUsers, icon: Users, color: 'text-secondary' },
-];
+type TabType = 'overview' | 'orders' | 'menu' | 'zones' | 'users' | 'leaderboard';
+type OrderFilterType = 'all' | 'pending' | 'accepted' | 'preparing' | 'delivering' | 'completed';
 
 const Dashboard = () => {
+  const { token, user } = useAuthStore();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
-  const [orders, setOrders] = useState<Order[]>(mockOrders);
+  const [orderFilter, setOrderFilter] = useState<OrderFilterType>('all');
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleStatusChange = (orderId: string, newStatus: OrderStatus) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order._id === orderId ? { ...order, status: newStatus } : order
-      )
-    );
-    
-    const statusLabels: Record<OrderStatus, string> = {
-      pending: 'en attente',
-      confirmed: 'confirmée',
-      preparing: 'en préparation',
-      delivering: 'en livraison',
-      delivered: 'livrée',
-      cancelled: 'annulée',
+  // Fetch dashboard stats
+  const fetchStats = async () => {
+    try {
+      const response = await adminService.getDashboardStats();
+      setStats(response.data);
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de charger les statistiques',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  // Fetch orders
+  const fetchOrders = async () => {
+    try {
+      const response = await ordersService.getOrders();
+      setOrders(response.data.orders || []);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de charger les commandes',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  // Initial data load
+  useEffect(() => {
+    const loadData = async () => {
+      setIsLoading(true);
+      await Promise.all([fetchStats(), fetchOrders()]);
+      setIsLoading(false);
     };
+
+    loadData();
+  }, []);
+
+  // Setup WebSocket for real-time orders
+  useEffect(() => {
+    console.log('🔍 Dashboard WebSocket useEffect triggered');
+    console.log('🔍 Token:', token ? 'EXISTS' : 'MISSING');
+    console.log('🔍 User:', user);
+    console.log('🔍 User ID:', user?.id || user?._id);
     
-    toast({
-      title: 'Statut mis à jour',
-      description: `Commande ${statusLabels[newStatus]}`,
-    });
+    if (!token) {
+      console.warn('⚠️ No token, skipping WebSocket initialization');
+      return;
+    }
+
+    const ownerId = user?.id || user?._id;
+    if (!ownerId) {
+      console.warn('⚠️ No user ID (owner), skipping WebSocket initialization');
+      return;
+    }
+
+    console.log('🔌 Initializing WebSocket for restaurant owner...');
+    const socket = initSocket(token);
+    
+    console.log('🏪 Owner ID (user ID):', ownerId);
+    
+    // Attendre que le socket soit connecté avant de rejoindre la room
+    const onConnect = () => {
+      console.log('✅ Socket connected, joining restaurant owner room...');
+      console.log('👤 Joining room for owner:', ownerId);
+      joinRestaurantRoom(ownerId);
+    };
+
+    // Si déjà connecté, rejoindre immédiatement
+    if (socket.connected) {
+      console.log('✅ Socket already connected, joining restaurant owner room...');
+      console.log('👤 Joining room for owner:', ownerId);
+      joinRestaurantRoom(ownerId);
+    } else {
+      console.log('⏳ Waiting for socket connection...');
+      socket.on('connect', onConnect);
+    }
+
+    const handleNewOrder = (order: Order) => {
+      console.log('🔔 NEW ORDER RECEIVED:', order);
+      
+      // Jouer le son de notification
+      playNotificationSound();
+      
+      setOrders((prev) => [order, ...prev]);
+      toast({
+        title: '🔔 Nouvelle commande !',
+        description: `Commande ${order.orderNumber} de ${order.customer?.name || 'Client'}`,
+      });
+      // Refresh stats
+      fetchStats();
+    };
+
+    const handleOrderUpdate = (data: OrderStatusUpdate) => {
+      console.log('🔄 ORDER UPDATE RECEIVED:', data);
+      setOrders((prev) =>
+        prev.map((o) => {
+          if (o._id === data.orderId) {
+            return { ...o, status: data.status as OrderStatus };
+          }
+          return o;
+        })
+      );
+    };
+
+    subscribeToNewOrders(handleNewOrder);
+    subscribeToOrderUpdates(handleOrderUpdate);
+    console.log('📡 Subscribed to newOrder and orderStatusUpdate events');
+
+    return () => {
+      console.log('🔌 Cleaning up WebSocket subscriptions');
+      socket.off('connect', onConnect);
+      unsubscribeFromNewOrders(handleNewOrder);
+      unsubscribeFromOrderUpdates(handleOrderUpdate);
+    };
+  }, [token, user]);
+
+  const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
+    try {
+      await ordersService.updateOrderStatus(orderId, { status: newStatus });
+      
+      setOrders((prev) =>
+        prev.map((order) =>
+          order._id === orderId ? { ...order, status: newStatus } : order
+        )
+      );
+      
+      const statusLabels: Record<OrderStatus, string> = {
+        pending: 'en attente',
+        accepted: 'acceptée',
+        preparing: 'en préparation',
+        delivering: 'en livraison',
+        delivered: 'livrée',
+        cancelled: 'annulée',
+      };
+      
+      toast({
+        title: 'Statut mis à jour',
+        description: `Commande ${statusLabels[newStatus]}`,
+      });
+    } catch (error) {
+      const errorMessage = error instanceof Error && 'response' in error 
+        ? (error as { response?: { data?: { message?: string } } }).response?.data?.message 
+        : 'Impossible de mettre à jour la commande';
+      
+      toast({
+        title: 'Erreur',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await Promise.all([fetchStats(), fetchOrders()]);
     setIsRefreshing(false);
     toast({ title: 'Données actualisées' });
   };
 
   const pendingOrders = orders.filter((o) => o.status === 'pending');
-  const activeOrders = orders.filter((o) => ['confirmed', 'preparing', 'delivering'].includes(o.status));
+  const acceptedOrders = orders.filter((o) => o.status === 'accepted');
+  const preparingOrders = orders.filter((o) => o.status === 'preparing');
+  const deliveringOrders = orders.filter((o) => o.status === 'delivering');
   const completedOrders = orders.filter((o) => ['delivered', 'cancelled'].includes(o.status));
+
+  // Filtered orders based on selected filter
+  const getFilteredOrders = () => {
+    switch (orderFilter) {
+      case 'pending': return pendingOrders;
+      case 'accepted': return acceptedOrders;
+      case 'preparing': return preparingOrders;
+      case 'delivering': return deliveringOrders;
+      case 'completed': return completedOrders;
+      case 'all':
+      default:
+        return [...pendingOrders, ...acceptedOrders, ...preparingOrders, ...deliveringOrders];
+    }
+  };
+
+  const filteredOrders = getFilteredOrders();
+
+  const orderFilterButtons = [
+    { id: 'all' as const, label: 'Toutes', count: pendingOrders.length + acceptedOrders.length + preparingOrders.length + deliveringOrders.length, emoji: '📦' },
+    { id: 'pending' as const, label: 'En attente', count: pendingOrders.length, emoji: '⏳' },
+    { id: 'accepted' as const, label: 'Acceptées', count: acceptedOrders.length, emoji: '✅' },
+    { id: 'preparing' as const, label: 'En préparation', count: preparingOrders.length, emoji: '👨‍🍳' },
+    { id: 'delivering' as const, label: 'En livraison', count: deliveringOrders.length, emoji: '🛵' },
+    { id: 'completed' as const, label: 'Terminées', count: completedOrders.length, emoji: '✨' },
+  ];
+
+  const statCards = stats ? [
+    { label: 'Commandes aujourd\'hui', value: stats.todayOrdersCount, icon: ShoppingBag, color: 'text-primary' },
+    { label: 'Revenu du jour', value: `${(stats.todayRevenue / 1000).toFixed(0)}k FCFA`, icon: DollarSign, color: 'text-success' },
+    { label: 'En attente', value: stats.pendingOrders, icon: Clock, color: 'text-warning' },
+    { label: 'Clients', value: stats.totalUsers, icon: Users, color: 'text-secondary' },
+  ] : [];
 
   const tabs = [
     { id: 'overview' as const, label: 'Vue d\'ensemble', icon: LayoutDashboard },
-    { id: 'orders' as const, label: 'Commandes', icon: ShoppingBag, badge: pendingOrders.length },
+    { id: 'orders' as const, label: 'Commandes', icon: ShoppingBag, badge: pendingOrders.length + acceptedOrders.length + preparingOrders.length + deliveringOrders.length },
     { id: 'menu' as const, label: 'Menu', icon: UtensilsCrossed },
+    { id: 'zones' as const, label: 'Zones', icon: MapPin },
+    { id: 'users' as const, label: 'Utilisateurs', icon: Users },
+    { id: 'leaderboard' as const, label: 'Fidélité', icon: Trophy },
   ];
 
   return (
@@ -220,10 +333,10 @@ const Dashboard = () => {
               </div>
               <div className="mt-4 text-center">
                 <p className="text-3xl font-bold text-foreground">
-                  {(mockStats.monthRevenue / 1000).toFixed(0)}k FCFA
+                  {stats ? (stats.monthRevenue / 1000).toFixed(0) : '0'}k FCFA
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {mockStats.monthOrdersCount} commandes ce mois
+                  {stats?.monthOrdersCount || 0} commandes ce mois
                 </p>
               </div>
             </div>
@@ -252,63 +365,54 @@ const Dashboard = () => {
 
         {/* Orders Tab */}
         {activeTab === 'orders' && (
-          <div className="space-y-8 animate-fade-in">
-            {/* Pending */}
-            {pendingOrders.length > 0 && (
-              <section>
-                <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
-                  ⏳ En attente ({pendingOrders.length})
-                </h2>
-                <div className="space-y-4">
-                  {pendingOrders.map((order) => (
-                    <OrderCard
-                      key={order._id}
-                      order={order}
-                      showActions
-                      onStatusChange={handleStatusChange}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
+          <div className="space-y-6 animate-fade-in">
+            {/* Order Filters */}
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
+              {orderFilterButtons.map((filter) => (
+                <button
+                  key={filter.id}
+                  onClick={() => setOrderFilter(filter.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2 rounded-xl font-medium whitespace-nowrap transition-all",
+                    orderFilter === filter.id
+                      ? "bg-primary text-primary-foreground shadow-md"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
+                  )}
+                >
+                  <span>{filter.emoji}</span>
+                  <span>{filter.label}</span>
+                  {filter.count > 0 && (
+                    <span className={cn(
+                      "px-2 py-0.5 rounded-full text-xs font-bold",
+                      orderFilter === filter.id
+                        ? "bg-primary-foreground/20 text-primary-foreground"
+                        : "bg-background text-foreground"
+                    )}>
+                      {filter.count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
 
-            {/* Active */}
-            {activeOrders.length > 0 && (
-              <section>
-                <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
-                  🔥 En cours ({activeOrders.length})
-                </h2>
-                <div className="space-y-4">
-                  {activeOrders.map((order) => (
-                    <OrderCard
-                      key={order._id}
-                      order={order}
-                      showActions
-                      onStatusChange={handleStatusChange}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Completed */}
-            {completedOrders.length > 0 && (
-              <section>
-                <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
-                  ✅ Terminées ({completedOrders.length})
-                </h2>
-                <div className="space-y-4">
-                  {completedOrders.map((order) => (
-                    <OrderCard key={order._id} order={order} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {orders.length === 0 && (
+            {/* Filtered Orders */}
+            {filteredOrders.length > 0 ? (
+              <div className="space-y-4">
+                {filteredOrders.map((order) => (
+                  <OrderCard
+                    key={order._id}
+                    order={order}
+                    showActions={order.status !== 'delivered' && order.status !== 'cancelled'}
+                    onStatusChange={handleStatusChange}
+                  />
+                ))}
+              </div>
+            ) : (
               <div className="text-center py-16">
                 <div className="text-5xl mb-4">📭</div>
-                <p className="text-muted-foreground">Aucune commande pour le moment</p>
+                <p className="text-muted-foreground">
+                  {orderFilter === 'all' ? 'Aucune commande pour le moment' : `Aucune commande ${orderFilterButtons.find(f => f.id === orderFilter)?.label.toLowerCase()}`}
+                </p>
               </div>
             )}
           </div>
@@ -317,18 +421,28 @@ const Dashboard = () => {
         {/* Menu Tab */}
         {activeTab === 'menu' && (
           <div className="animate-fade-in">
-            <div className="text-center py-16">
-              <div className="text-5xl mb-4">🍽️</div>
-              <h2 className="text-xl font-bold text-foreground mb-2">
-                Gestion du menu
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                Ajoutez, modifiez ou supprimez des plats
-              </p>
-              <button className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-colors">
-                Ajouter un plat
-              </button>
-            </div>
+            <MenuManagement />
+          </div>
+        )}
+
+        {/* Zones Tab */}
+        {activeTab === 'zones' && (
+          <div className="animate-fade-in">
+            <ZonesManagement />
+          </div>
+        )}
+
+        {/* Users Tab */}
+        {activeTab === 'users' && (
+          <div className="animate-fade-in">
+            <UsersManagement />
+          </div>
+        )}
+
+        {/* Leaderboard Tab */}
+        {activeTab === 'leaderboard' && (
+          <div className="animate-fade-in">
+            <LeaderboardView />
           </div>
         )}
       </main>
