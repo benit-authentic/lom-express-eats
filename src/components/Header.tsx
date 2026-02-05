@@ -1,13 +1,21 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, User, Menu, X, LayoutDashboard, Package } from 'lucide-react';
+import { ShoppingBag, User, Menu, X, LayoutDashboard, Package, LogOut, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useCartStore } from '@/stores/cartStore';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
 import logoCheft from '@/assets/logo-cheft.png';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
   const totalItems = useCartStore((state) => state.getTotalItems());
   const { isAuthenticated, user, logout } = useAuthStore();
@@ -87,12 +95,69 @@ export const Header = () => {
                   <LayoutDashboard className="h-5 w-5" />
                 </Link>
               )}
-              <button
-                onClick={logout}
-                className="px-4 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                Déconnexion
-              </button>
+              {user?.role === 'admin' && (
+                <Link
+                  to="/dashboard"
+                  className="p-2.5 rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-colors"
+                  title="Dashboard"
+                >
+                  <LayoutDashboard className="h-5 w-5" />
+                </Link>
+              )}
+              <DropdownMenu open={userMenuOpen} onOpenChange={setUserMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <button 
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                    onMouseEnter={() => setUserMenuOpen(true)}
+                    onMouseLeave={() => setUserMenuOpen(false)}
+                  >
+                    <User className="h-4 w-4" />
+                    <span>{user?.name}</span>
+                    <ChevronDown className="h-4 w-4 opacity-50" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent 
+                  align="end" 
+                  className="w-56"
+                  onMouseEnter={() => setUserMenuOpen(true)}
+                  onMouseLeave={() => setUserMenuOpen(false)}
+                >
+                  <div className="px-2 py-1.5">
+                    <p className="text-sm font-medium">{user?.name}</p>
+                    <p className="text-xs text-muted-foreground">{user?.email || user?.phone}</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  {user?.role === 'client' && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/orders" className="cursor-pointer">
+                          <Package className="mr-2 h-4 w-4" />
+                          Mes commandes
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
+                  {(user?.role === 'restaurant' || user?.role === 'admin') && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/dashboard" className="cursor-pointer">
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
+                  <DropdownMenuItem
+                    onClick={logout}
+                    className="cursor-pointer text-destructive focus:text-destructive"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Déconnexion
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           ) : (
             <Link
@@ -140,6 +205,10 @@ export const Header = () => {
             
             {isAuthenticated ? (
               <>
+                <div className="px-4 py-3 border-b border-border mb-2">
+                  <p className="text-sm font-medium text-foreground">{user?.name}</p>
+                  <p className="text-xs text-muted-foreground">{user?.email || user?.phone}</p>
+                </div>
                 {user?.role === 'client' && (
                   <Link
                     to="/orders"
@@ -158,13 +227,23 @@ export const Header = () => {
                     Dashboard
                   </Link>
                 )}
+                {user?.role === 'admin' && (
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  >
+                    Dashboard
+                  </Link>
+                )}
                 <button
                   onClick={() => {
                     logout();
                     setMobileMenuOpen(false);
                   }}
-                  className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
                 >
+                  <LogOut className="inline-block mr-2 h-4 w-4" />
                   Déconnexion
                 </button>
               </>
