@@ -28,7 +28,7 @@ export interface AuthResponse {
       name: string;
       email?: string;
       phone: string;
-      role: 'client' | 'restaurant' | 'admin';
+      role: 'client' | 'restaurant' | 'admin' | 'delivery-driver';
       loyaltyPoints?: number;
       addresses?: Address[];
     };

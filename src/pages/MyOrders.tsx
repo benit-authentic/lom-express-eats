@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Package, Loader2, RefreshCw } from 'lucide-react';
 import { OrderCard } from '@/components/OrderCard';
+import ClientOrderTracking from '@/components/ClientOrderTracking';
 import { Order, OrderStatus } from '@/types';
 import { ordersService } from '@/api';
 import { toast } from '@/hooks/use-toast';
@@ -230,7 +231,10 @@ const MyOrders = () => {
         ) : (
           <div className="space-y-4 max-w-3xl mx-auto">
             {displayedOrders.map((order) => (
-              <OrderCard key={order._id} order={order} isClientView />
+              <div key={order._id} className="space-y-4">
+                <OrderCard order={order} isClientView />
+                {order.status === 'delivering' && <ClientOrderTracking order={order} />}
+              </div>
             ))}
           </div>
         )}

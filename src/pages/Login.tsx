@@ -82,6 +82,8 @@ const Login = () => {
       // Redirect based on role
       if (user.role === 'restaurant' || user.role === 'admin') {
         navigate('/dashboard');
+      } else if (user.role === 'delivery-driver') {
+        navigate('/delivery-dashboard');
       } else {
         // Client : rediriger vers le menu
         navigate('/menu');

@@ -47,6 +47,7 @@
 - 🛍️ **Panier intelligent** avec calcul automatique des frais de livraison
 - 📍 **Livraison GPS** ou sélection manuelle de zone
 - 📱 **Suivi en temps réel** des commandes avec notifications sonores
+- 🗺️ **Tracking GPS du livreur** (position mise à jour toutes les 5 min)
 - ⭐ **Programme de fidélité** avec accumulation de points
 - 🔔 **Notifications WebSocket** instantanées
 
@@ -57,14 +58,25 @@
 - 📦 **Gestion des commandes** avec workflow (pending → accepted → preparing → delivering → delivered)
 - 🗺️ **Gestion des zones** de livraison avec tarifs personnalisés
 - 👥 **Modération utilisateurs** (ban/unban, statistiques)
+- 🚚 **Gestion des livreurs** (création comptes, liste des drivers)
 - 🏆 **Leaderboard** du programme de fidélité avec réinitialisation saisonnière
 - 📄 **Export PDF** des commandes
 - 🔔 **Alertes sonores** pour nouvelles commandes
 
+### 🚚 Côté Livreur (Nouveau !)
+
+- 📋 **Dashboard livreur** avec commandes disponibles et en cours
+- ✋ **Prise de commande** en self-service (FIFO - First In First Out)
+- 📍 **GPS tracking automatique** (toutes les 5 minutes pendant livraison)
+- 🗺️ **Navigation Google Maps** intégrée avec itinéraire
+- 📞 **Contact client** (téléphone clickable)
+- 🔔 **Notifications temps réel** (nouvelles commandes, commandes prises)
+- 🎯 **Workflow complet** : prendre → démarrer → livrer
+
 ### 🔐 Sécurité & Auth
 
 - 🔑 **Authentification JWT** avec refresh tokens
-- 👤 **3 rôles** : `client`, `restaurant`, `admin`
+- 👤 **4 rôles** : `client`, `restaurant`, `admin`, `delivery-driver`
 - 🛡️ **Routes protégées** avec vérification de rôle
 - 🔒 **Persistance** du state d'authentification (Zustand + localStorage)
 

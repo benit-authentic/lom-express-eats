@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  requireRole?: 'client' | 'restaurant' | 'admin';
+  requireRole?: 'client' | 'restaurant' | 'admin' | 'delivery-driver';
 }
 
 /**
@@ -28,6 +28,8 @@ export const ProtectedRoute = ({ children, requireRole }: ProtectedRouteProps) =
       // Rediriger selon le rôle de l'utilisateur
       if (user.role === 'client') {
         return <Navigate to="/menu" replace />;
+      } else if (user.role === 'delivery-driver') {
+        return <Navigate to="/delivery-dashboard" replace />;
       } else {
         return <Navigate to="/dashboard" replace />;
       }

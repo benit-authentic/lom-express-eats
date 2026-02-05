@@ -5,7 +5,7 @@ export interface User {
   name: string;
   email?: string;
   phone: string;
-  role: 'client' | 'restaurant' | 'admin';
+  role: 'client' | 'restaurant' | 'admin' | 'delivery-driver';
   loyaltyPoints: number;
   addresses?: Address[];
 }
@@ -57,6 +57,37 @@ export interface OrderStatusUpdate {
   status: string;
 }
 
+// Delivery Driver types
+export interface DeliveryDriver {
+  _id: string;
+  name: string;
+  phone: string;
+  password?: string; // Mot de passe visible uniquement pour l'admin
+  role: 'delivery-driver';
+  createdAt: string;
+}
+
+export interface DriverLocation {
+  latitude: number;
+  longitude: number;
+  lastUpdated: string;
+}
+
+export interface AvailableOrder extends Omit<Order, 'customer'> {
+  customer: {
+    name: string;
+    phone: string;
+  };
+  distance?: number;
+  estimatedDeliveryTime?: number;
+}
+
+export interface DriverLocationUpdate {
+  orderId: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface Order {
   _id: string;
   orderNumber: string;
@@ -84,6 +115,11 @@ export interface Order {
     name: string;
     phone?: string;
     logo?: string;
+  };
+  deliveryDriver?: {
+    _id?: string;
+    name: string;
+    phone: string;
   };
   deliveryAddress: {
     gpsCoordinates?: {

@@ -1,5 +1,5 @@
 import { io, Socket } from 'socket.io-client';
-import type { Order, OrderStatusUpdate } from '@/types';
+import type { Order, OrderStatusUpdate, AvailableOrder, DriverLocationUpdate } from '@/types';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
@@ -147,6 +147,85 @@ export const unsubscribeFromOrderStatus = (orderId: string, callback: (data: Ord
   socket.off(`order-status-${orderId}`, callback);
 };
 
+/**
+ * Join delivery driver room to receive new orders
+ */
+export const joinDeliveryDriverRoom = (driverId: string): void => {
+  if (!socket) {
+    console.error('Socket not initialized');
+    return;
+  }
+  
+  socket.emit('joinDeliveryDriver', driverId);
+  console.log(`🚚 Joined delivery driver room: driver-${driverId}`);
+};
+
+/**
+ * Subscribe to new orders ready for delivery
+ */
+export const subscribeToNewOrdersReady = (callback: (order: AvailableOrder) => void): void => {
+  if (!socket) {
+    console.error('Socket not initialized');
+    return;
+  }
+
+  socket.on('newOrderReady', callback);
+  console.log('📡 Listening to newOrderReady events');
+};
+
+/**
+ * Subscribe to order taken by another driver
+ */
+export const subscribeToOrderTaken = (callback: (data: { orderId: string }) => void): void => {
+  if (!socket) {
+    console.error('Socket not initialized');
+    return;
+  }
+
+  socket.on('OrderTaken', callback);
+  console.log('📡 Listening to OrderTaken events');
+};
+
+/**
+ * Subscribe to driver location updates (for client tracking)
+ */
+export const subscribeToDriverLocation = (callback: (data: DriverLocationUpdate) => void): void => {
+  if (!socket) {
+    console.error('Socket not initialized');
+    return;
+  }
+
+  socket.on('driver-location-update', callback);
+  console.log('📡 Listening to driver-location-update events');
+};
+
+/**
+ * Unsubscribe from new orders ready
+ */
+export const unsubscribeFromNewOrdersReady = (callback: (order: AvailableOrder) => void): void => {
+  if (!socket) return;
+
+  socket.off('newOrderReady', callback);
+};
+
+/**
+ * Unsubscribe from order taken
+ */
+export const unsubscribeFromOrderTaken = (callback: (data: { orderId: string }) => void): void => {
+  if (!socket) return;
+
+  socket.off('OrderTaken', callback);
+};
+
+/**
+ * Unsubscribe from driver location updates
+ */
+export const unsubscribeFromDriverLocation = (callback: (data: DriverLocationUpdate) => void): void => {
+  if (!socket) return;
+
+  socket.off('driver-location-update', callback);
+};
+
 export default { 
   initSocket, 
   getSocket, 
@@ -156,5 +235,12 @@ export default {
   unsubscribeFromNewOrders, 
   unsubscribeFromOrderUpdates,
   joinRestaurantRoom,
-  joinCustomerRoom
+  joinCustomerRoom,
+  joinDeliveryDriverRoom,
+  subscribeToNewOrdersReady,
+  subscribeToOrderTaken,
+  subscribeToDriverLocation,
+  unsubscribeFromNewOrdersReady,
+  unsubscribeFromOrderTaken,
+  unsubscribeFromDriverLocation
 };

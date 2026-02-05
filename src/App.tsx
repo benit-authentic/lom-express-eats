@@ -10,6 +10,8 @@ import Menu from "./pages/Menu";
 import Cart from "./pages/Cart";
 import MyOrders from "./pages/MyOrders";
 import Dashboard from "./pages/Dashboard";
+import DeliveryDriverDashboard from "./pages/DeliveryDriverDashboard";
+import DeliveryDetails from "./pages/DeliveryDetails";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +40,22 @@ const App = () => (
             element={
               <ProtectedRoute requireRole="restaurant">
                 <Dashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/delivery-dashboard" 
+            element={
+              <ProtectedRoute requireRole="delivery-driver">
+                <DeliveryDriverDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/delivery/:orderId" 
+            element={
+              <ProtectedRoute requireRole="delivery-driver">
+                <DeliveryDetails />
               </ProtectedRoute>
             } 
           />

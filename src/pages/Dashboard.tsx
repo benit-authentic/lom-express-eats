@@ -12,12 +12,14 @@ import {
   RefreshCw,
   MapPin,
   Trophy,
+  Truck,
 } from 'lucide-react';
 import { OrderCard } from '@/components/OrderCard';
 import { MenuManagement } from '@/components/MenuManagement';
 import { ZonesManagement } from '@/components/ZonesManagement';
 import { UsersManagement } from '@/components/UsersManagement';
 import { LeaderboardView } from '@/components/LeaderboardView';
+import DriverManagement from '@/components/DriverManagement';
 import { Order, OrderStatus, DashboardStats, OrderStatusUpdate } from '@/types';
 import { cn } from '@/lib/utils';
 import { playNotificationSound } from '@/lib/notification-sound';
@@ -26,7 +28,7 @@ import { adminService, ordersService } from '@/api';
 import { subscribeToNewOrders, subscribeToOrderUpdates, unsubscribeFromNewOrders, unsubscribeFromOrderUpdates, initSocket, joinRestaurantRoom } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
 
-type TabType = 'overview' | 'orders' | 'menu' | 'zones' | 'users' | 'leaderboard';
+type TabType = 'overview' | 'orders' | 'menu' | 'zones' | 'users' | 'leaderboard' | 'drivers';
 type OrderFilterType = 'all' | 'pending' | 'accepted' | 'preparing' | 'delivering' | 'completed';
 
 const Dashboard = () => {
@@ -245,6 +247,7 @@ const Dashboard = () => {
     { id: 'menu' as const, label: 'Menu', icon: UtensilsCrossed },
     { id: 'zones' as const, label: 'Zones', icon: MapPin },
     { id: 'users' as const, label: 'Utilisateurs', icon: Users },
+    { id: 'drivers' as const, label: 'Livreurs', icon: Truck },
     { id: 'leaderboard' as const, label: 'Fidélité', icon: Trophy },
   ];
 
@@ -436,6 +439,13 @@ const Dashboard = () => {
         {activeTab === 'users' && (
           <div className="animate-fade-in">
             <UsersManagement />
+          </div>
+        )}
+
+        {/* Drivers Tab */}
+        {activeTab === 'drivers' && (
+          <div className="animate-fade-in">
+            <DriverManagement />
           </div>
         )}
 
