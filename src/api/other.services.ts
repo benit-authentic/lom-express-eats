@@ -119,10 +119,10 @@ export const adminService = {
   },
 
   /**
-   * Get all users
+   * Get all clients only (not drivers, admins, or restaurants)
    */
   getAllUsers: async () => {
-    const response = await api.get('/admin/users');
+    const response = await api.get('/admin/clients');
     return response.data;
   },
 

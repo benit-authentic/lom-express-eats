@@ -6,8 +6,7 @@ import { toast } from '@/hooks/use-toast';
 interface TopClient {
   _id: string;
   email: string;
-  firstName?: string;
-  lastName?: string;
+  name?: string;
   totalOrders: number;
   totalSpent: number;
   loyaltyPoints: number;
@@ -16,8 +15,7 @@ interface TopClient {
 interface LeaderboardEntry {
   userId: string;
   email: string;
-  firstName?: string;
-  lastName?: string;
+  name?: string;
   points: number;
   ordersCount: number;
   rank?: number;
@@ -181,9 +179,7 @@ export const LeaderboardView = () => {
 
                     <div className="flex-1">
                       <h3 className="font-bold text-lg">
-                        {entry.firstName && entry.lastName
-                          ? `${entry.firstName} ${entry.lastName}`
-                          : entry.email?.split('@')[0] || 'Utilisateur'}
+                        {entry.name || entry.email?.split('@')[0] || 'Utilisateur'}
                       </h3>
                       <p className="text-sm text-muted-foreground">{entry.email || '-'}</p>
                     </div>
@@ -235,9 +231,7 @@ export const LeaderboardView = () => {
                         </span>
                         <div>
                           <p className="font-medium">
-                            {client.firstName && client.lastName
-                              ? `${client.firstName} ${client.lastName}`
-                              : client.email?.split('@')[0] || 'Client'}
+                            {client.name || client.email?.split('@')[0] || 'Client'}
                           </p>
                           <p className="text-sm text-muted-foreground">{client.email || '-'}</p>
                         </div>

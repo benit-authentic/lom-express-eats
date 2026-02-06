@@ -6,8 +6,7 @@ import { toast } from '@/hooks/use-toast';
 interface UserData {
   _id: string;
   email: string;
-  firstName?: string;
-  lastName?: string;
+  name?: string;
   phone?: string;
   role: 'client' | 'restaurant' | 'admin';
   isBanned: boolean;
@@ -24,12 +23,12 @@ export const UsersManagement = () => {
     setIsLoading(true);
     try {
       const response = await adminService.getAllUsers();
-      setUsers(response.data.users || []);
+      setUsers(response.data?.clients || []);
     } catch (error) {
       console.error('Error fetching users:', error);
       toast({
         title: 'Erreur',
-        description: 'Impossible de charger les utilisateurs',
+        description: 'Impossible de charger les clients',
         variant: 'destructive',
       });
     } finally {
@@ -67,8 +66,7 @@ export const UsersManagement = () => {
     const query = searchQuery.toLowerCase();
     return (
       user.email?.toLowerCase().includes(query) ||
-      user.firstName?.toLowerCase().includes(query) ||
-      user.lastName?.toLowerCase().includes(query) ||
+      user.name?.toLowerCase().includes(query) ||
       user.phone?.includes(query)
     );
   });
@@ -110,14 +108,14 @@ export const UsersManagement = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Gestion des utilisateurs</h2>
-          <p className="text-sm text-muted-foreground">{users.length} utilisateur(s)</p>
+          <h2 className="text-2xl font-bold">Gestion des clients</h2>
+          <p className="text-sm text-muted-foreground">{users.length} client(s)</p>
         </div>
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Rechercher par email, nom, téléphone..."
+            placeholder="Rechercher un client par email, nom, téléphone..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 bg-muted rounded-xl border-2 border-transparent outline-none focus:border-primary focus:bg-background"
@@ -133,7 +131,7 @@ export const UsersManagement = () => {
         <div className="text-center py-12">
           <div className="text-5xl mb-4">👥</div>
           <p className="text-muted-foreground">
-            {searchQuery ? 'Aucun utilisateur trouvé' : 'Aucun utilisateur'}
+            {searchQuery ? 'Aucun client trouvé' : 'Aucun client'}
           </p>
         </div>
       ) : (
@@ -158,14 +156,12 @@ export const UsersManagement = () => {
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                           <span className="text-sm font-bold text-primary">
-                            {user.firstName?.[0] || user.email?.[0]?.toUpperCase() || '?'}
+                            {user.name?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase() || '?'}
                           </span>
                         </div>
                         <div>
                           <p className="font-medium">
-                            {user.firstName && user.lastName
-                              ? `${user.firstName} ${user.lastName}`
-                              : user.email?.split('@')[0] || 'Utilisateur'}
+                            {user.name || user.email?.split('@')[0] || 'Utilisateur'}
                           </p>
                           <p className="text-sm text-muted-foreground">{user.email || '-'}</p>
                         </div>
