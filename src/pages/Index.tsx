@@ -38,14 +38,25 @@ const popularDishes = [
 
 const Index = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
 
-  // Rediriger vers le menu si déjà connecté
+  // Rediriger chaque utilisateur vers sa page appropriée selon son rôle
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/menu');
+    if (isAuthenticated && user) {
+      switch (user.role) {
+        case 'delivery-driver':
+          navigate('/delivery-dashboard');
+          break;
+        case 'restaurant':
+          navigate('/dashboard');
+          break;
+        case 'client':
+        default:
+          navigate('/menu');
+          break;
+      }
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   return (
     <div className="min-h-screen bg-background">
