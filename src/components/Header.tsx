@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, User, Menu, X, LayoutDashboard, Package, LogOut, ChevronDown } from 'lucide-react';
+import { ShoppingCart, User, Menu, X, LayoutDashboard, ClipboardList, LogOut, ChevronDown, Star, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 import { useCartStore } from '@/stores/cartStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -20,22 +20,33 @@ export const Header = () => {
   const totalItems = useCartStore((state) => state.getTotalItems());
   const { isAuthenticated, user, logout } = useAuthStore();
 
-  const navLinks = [
-    { to: '/menu', label: 'Menu' },
-    { to: '/cart', label: 'Panier' },
-  ];
+  // Navigation links dynamiques basés sur le rôle
+  const getNavLinks = () => {
+    const links = [
+      { to: '/menu', label: 'Menu', icon: UtensilsCrossed },
+      { to: '/cart', label: 'Panier', icon: ShoppingCart },
+    ];
+    
+    // Ajouter "Mes commandes" seulement pour les clients authentifiés
+    if (isAuthenticated && user?.role === 'client') {
+      links.push({ to: '/orders', label: 'Mes commandes', icon: ClipboardList });
+    }
+    
+    return links;
+  };
 
+  const navLinks = getNavLinks();
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-50 glass">
+    <header className="sticky top-0 z-50 glass border-b border-border/50">
       <div className="container flex items-center justify-between h-16">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3 group">
           <img 
             src={logoCheft} 
             alt="Logo Cheft" 
-            className="h-10 w-auto object-contain"
+            className="h-10 w-auto object-contain transition-transform group-hover:scale-110 duration-300"
           />
           <span className="font-bold text-lg text-foreground">
             Lomé Food <span className="text-primary">Express</span>
@@ -44,32 +55,44 @@ export const Header = () => {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={cn(
-                "px-4 py-2 rounded-xl text-sm font-medium transition-colors",
-                isActive(link.to)
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={cn(
+                  "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200",
+                  isActive(link.to)
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted hover:scale-105"
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
-          {/* Cart */}
+        <div className="flex items-center gap-2">
+          {/* Loyalty Points (Client only) */}
+          {isAuthenticated && user?.role === 'client' && (
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20">
+              <Star className="h-4 w-4 text-amber-600 fill-amber-600" />
+              <span className="text-sm font-bold text-amber-700">{user?.loyaltyPoints || 0}</span>
+            </div>
+          )}
+
+          {/* Cart - Mobile uniquement (desktop utilise la nav centrale) */}
           <Link
             to="/cart"
-            className="relative p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors"
+            className="md:hidden relative p-2.5 rounded-xl bg-muted hover:bg-primary/10 hover:scale-105 transition-all duration-200 group"
           >
-            <ShoppingBag className="h-5 w-5 text-foreground" />
+            <ShoppingCart className="h-5 w-5 text-foreground group-hover:text-primary transition-colors" />
             {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground text-xs font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-xs font-bold rounded-full flex items-center justify-center shadow-lg animate-bounce">
                 {totalItems}
               </span>
             )}
@@ -84,7 +107,7 @@ export const Header = () => {
                   className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors"
                   title="Mes commandes"
                 >
-                  <Package className="h-5 w-5" />
+                  <ClipboardList className="h-5 w-5" />
                 </Link>
               )}
               {user?.role === 'restaurant' && (
@@ -131,7 +154,7 @@ export const Header = () => {
                     <>
                       <DropdownMenuItem asChild>
                         <Link to="/orders" className="cursor-pointer">
-                          <Package className="mr-2 h-4 w-4" />
+                          <ClipboardList className="mr-2 h-4 w-4" />
                           Mes commandes
                         </Link>
                       </DropdownMenuItem>
@@ -187,52 +210,45 @@ export const Header = () => {
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-border bg-card animate-fade-in">
           <nav className="container py-4 space-y-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                onClick={() => setMobileMenuOpen(false)}
-                className={cn(
-                  "block px-4 py-3 rounded-xl text-sm font-medium transition-colors",
-                  isActive(link.to)
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors",
+                    isActive(link.to)
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                  {link.label}
+                </Link>
+              );
+            })}
             
             {isAuthenticated ? (
               <>
-                <div className="px-4 py-3 border-b border-border mb-2">
+                <div className="px-4 py-3 border-t border-border mt-2 pt-4">
                   <p className="text-sm font-medium text-foreground">{user?.name}</p>
                   <p className="text-xs text-muted-foreground">{user?.email || user?.phone}</p>
+                  {user?.role === 'client' && (
+                    <div className="flex items-center gap-1.5 mt-2 px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 w-fit">
+                      <Star className="h-3.5 w-3.5 text-amber-600 fill-amber-600" />
+                      <span className="text-xs font-bold text-amber-700">{user?.loyaltyPoints || 0} pts</span>
+                    </div>
+                  )}
                 </div>
-                {user?.role === 'client' && (
-                  <Link
-                    to="/orders"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                  >
-                    Mes commandes
-                  </Link>
-                )}
-                {user?.role === 'restaurant' && (
+                {(user?.role === 'restaurant' || user?.role === 'admin') && (
                   <Link
                     to="/dashboard"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
-                    Dashboard
-                  </Link>
-                )}
-                {user?.role === 'admin' && (
-                  <Link
-                    to="/dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                  >
+                    <LayoutDashboard className="h-5 w-5" />
                     Dashboard
                   </Link>
                 )}
@@ -241,9 +257,9 @@ export const Header = () => {
                     logout();
                     setMobileMenuOpen(false);
                   }}
-                  className="block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+                  className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
                 >
-                  <LogOut className="inline-block mr-2 h-4 w-4" />
+                  <LogOut className="h-5 w-5" />
                   Déconnexion
                 </button>
               </>
@@ -251,8 +267,9 @@ export const Header = () => {
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-4 py-3 rounded-xl text-sm font-medium bg-primary text-primary-foreground text-center hover:bg-primary/90 transition-colors mt-2"
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors mt-2"
               >
+                <User className="h-4 w-4" />
                 Connexion
               </Link>
             )}

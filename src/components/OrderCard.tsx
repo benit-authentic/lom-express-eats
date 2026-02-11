@@ -17,6 +17,7 @@ const statusConfig: Record<OrderStatus, { label: string; class: string; icon: st
   pending: { label: 'En attente', class: 'status-pending', icon: '⏳' },
   accepted: { label: 'Acceptée', class: 'status-accepted', icon: '✅' },
   preparing: { label: 'En préparation', class: 'status-preparing', icon: '👨‍🍳' },
+  ready: { label: 'Prête', class: 'status-ready', icon: '🎯' },
   delivering: { label: 'En livraison', class: 'status-delivering', icon: '🛵' },
   delivered: { label: 'Livrée', class: 'status-delivered', icon: '✨' },
   cancelled: { label: 'Annulée', class: 'status-cancelled', icon: '❌' },
@@ -25,7 +26,8 @@ const statusConfig: Record<OrderStatus, { label: string; class: string; icon: st
 const nextStatus: Record<OrderStatus, OrderStatus | null> = {
   pending: 'accepted',
   accepted: 'preparing',
-  preparing: 'delivering',
+  preparing: 'ready',
+  ready: 'delivering',
   delivering: 'delivered',
   delivered: null,
   cancelled: null,
@@ -72,16 +74,16 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
   return (
     <div
       className={cn(
-        "card-elevated p-4 space-y-4",
-        onClick && "cursor-pointer"
+        "card-elevated p-0 space-y-0 overflow-hidden transition-all duration-300 hover:shadow-xl border border-border",
+        onClick && "cursor-pointer hover:-translate-y-1 hover:border-primary/50"
       )}
       onClick={onClick}
     >
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between p-4 pb-3 bg-gradient-to-r from-primary/5 to-primary/10">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground">{order.orderNumber}</span>
+            <span className="font-bold text-lg text-foreground">#{order.orderNumber}</span>
             <span className={cn("status-badge", status.class)}>
               {status.icon} {status.label}
             </span>
@@ -98,19 +100,19 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
       </div>
 
       {/* Items summary */}
-      <div className="space-y-2 bg-muted/30 rounded-xl p-3">
+      <div className="space-y-2 bg-muted/30 rounded-none p-4">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
           Articles commandés
         </p>
         {order.items.slice(0, 3).map((item, index) => (
-          <div key={index} className="flex items-center justify-between text-sm bg-background/50 rounded-lg px-3 py-2">
+          <div key={index} className="flex items-center justify-between text-sm bg-background/50 rounded-lg px-3 py-2.5 hover:bg-background transition-colors">
             <span className="text-foreground font-medium">
               <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold mr-2">
                 {item.quantity}
               </span>
               {item.name || item.menuItem?.name || 'Article'}
             </span>
-            <span className="text-foreground font-semibold">
+            <span className="text-primary font-bold">
               {formatPrice(item.price * item.quantity)}
             </span>
           </div>
@@ -123,10 +125,10 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
       </div>
 
       {/* Customer & Address */}
-      <div className="pt-3 border-t border-border space-y-3">
+      <div className="p-4 pt-3 border-t border-border/50 space-y-3">
         {/* Afficher les infos client seulement pour l'admin/restaurant */}
         {!isClientView && order.customer && (
-          <div className="flex items-center gap-2 text-sm bg-muted/20 rounded-lg px-3 py-2">
+          <div className="flex items-center gap-2 text-sm bg-muted/30 rounded-lg px-3 py-2.5">
             <Phone className="h-4 w-4 text-primary" />
             <div className="flex items-center gap-2">
               <span className="font-semibold text-foreground">{order.customer.name}</span>
@@ -144,30 +146,25 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
         
         {/* Adresse de livraison (pour tous) */}
         <div className="flex items-start gap-2 text-sm">
-          <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+          <MapPin className="h-4 w-4 text-primary shrink-0 mt-0.5" />
           <div>
             <p className="text-foreground font-medium">{order.deliveryAddress.landmark}</p>
             {order.deliveryAddress.zone && (
-              <p className="text-muted-foreground text-xs">{order.deliveryAddress.zone}</p>
+              <p className="text-muted-foreground text-xs mt-0.5">{order.deliveryAddress.zone}</p>
             )}
           </div>
         </div>
       </div>
 
       {/* Total & Actions */}
-      <div className="flex items-center justify-between pt-3 border-t border-border">
+      <div className="flex items-center justify-between p-4 pt-3 bg-muted/30 border-t border-border">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>Sous-total:</span>
-            <span className="font-medium">{formatPrice(order.subtotal)}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>Livraison:</span>
-            <span className="font-medium">{formatPrice(order.deliveryFee)}</span>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span>Sous-total: <span className="font-semibold text-foreground">{formatPrice(order.subtotal)}</span></span>
+            <span>Livraison: <span className="font-semibold text-foreground">{formatPrice(order.deliveryFee)}</span></span>
           </div>
           <div className="pt-1">
-            <p className="text-xs text-muted-foreground">Total</p>
-            <p className="text-xl font-bold text-foreground">
+            <p className="text-2xl font-bold text-primary">
               {formatPrice(order.totalAmount)}
             </p>
           </div>
@@ -178,7 +175,7 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
             <button
               onClick={handleExportPDF}
               disabled={isExporting}
-              className="p-2.5 bg-muted hover:bg-muted/80 rounded-xl transition-colors disabled:opacity-50"
+              className="p-2.5 bg-muted hover:bg-muted/80 hover:scale-110 rounded-xl transition-all disabled:opacity-50"
               title="Exporter en PDF"
             >
               {isExporting ? (
@@ -196,9 +193,10 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
                 onStatusChange(order._id, next);
               }}
               className={cn(
-                "px-4 py-2.5 rounded-xl font-semibold transition-all",
-                "bg-primary text-primary-foreground hover:bg-primary/90",
-                "active:scale-95"
+                "px-5 py-2.5 rounded-xl font-bold transition-all",
+                "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground",
+                "hover:shadow-lg hover:scale-105 active:scale-95",
+                "flex items-center gap-2"
               )}
             >
               {statusConfig[next].icon} {statusConfig[next].label}

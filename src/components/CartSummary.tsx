@@ -37,42 +37,47 @@ export const CartSummary = ({
         to="/cart"
         className={cn(
           "fixed bottom-6 right-6 z-50",
-          "flex items-center gap-3 px-5 py-3.5 rounded-2xl",
-          "bg-primary text-primary-foreground font-semibold",
-          "shadow-primary transition-all duration-200",
-          "hover:scale-105 active:scale-95",
+          "flex items-center gap-3 px-6 py-4 rounded-2xl",
+          "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground font-semibold",
+          "shadow-2xl shadow-primary/50 transition-all duration-300",
+          "hover:scale-110 hover:shadow-primary/70 active:scale-95",
+          "animate-slide-up",
           totalItems === 0 && "hidden",
           className
         )}
       >
         <div className="relative">
           <ShoppingBag className="h-6 w-6" />
-          <span className="absolute -top-2 -right-2 w-5 h-5 bg-secondary text-secondary-foreground text-xs font-bold rounded-full flex items-center justify-center">
+          <span className="absolute -top-2 -right-2 w-5 h-5 bg-white text-primary text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
             {totalItems}
           </span>
         </div>
-        <span>{formatPrice(total)}</span>
+        <span className="text-lg">{formatPrice(total)}</span>
       </Link>
     );
   }
 
   return (
-    <div className={cn("bg-card rounded-2xl shadow-medium overflow-hidden", className)}>
+    <div className={cn("bg-card rounded-2xl shadow-lg border border-border/50 overflow-hidden", className)}>
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 bg-gradient-to-r from-primary/5 to-primary/10 border-b border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5 text-primary" />
-            <h2 className="font-bold text-lg">Votre panier</h2>
-            <span className="px-2 py-0.5 bg-muted rounded-full text-sm text-muted-foreground">
-              {totalItems} article{totalItems > 1 ? 's' : ''}
-            </span>
+            <div className="p-2 bg-primary/10 rounded-xl">
+              <ShoppingBag className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h2 className="font-bold text-lg">Votre panier</h2>
+              <span className="text-xs text-muted-foreground">
+                {totalItems} article{totalItems > 1 ? 's' : ''}
+              </span>
+            </div>
           </div>
           
           {totalItems > 0 && (
             <button
               onClick={clearCart}
-              className="text-sm text-muted-foreground hover:text-destructive transition-colors"
+              className="text-sm px-3 py-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
             >
               Vider
             </button>
@@ -93,12 +98,15 @@ export const CartSummary = ({
           </Link>
         </div>
       ) : (
-        <>
-          <div className="p-4 space-y-4 max-h-[300px] overflow-y-auto scrollbar-hide">
-            {items.map((item) => (
-              <div key={item.menuItem._id} className="flex gap-3">
+        <>          <div className="p-4 space-y-3 max-h-[400px] overflow-y-auto scrollbar-hide">
+            {items.map((item, index) => (
+              <div 
+                key={item.menuItem._id} 
+                className="flex gap-3 p-3 rounded-xl hover:bg-muted/50 transition-all duration-200"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
                 {/* Image */}
-                <div className="w-16 h-16 rounded-xl overflow-hidden bg-muted shrink-0">
+                <div className="w-16 h-16 rounded-xl overflow-hidden bg-gradient-to-br from-muted to-muted/50 shrink-0 shadow-sm">
                   {item.menuItem.imageUrl ? (
                     <img
                       src={item.menuItem.imageUrl}
@@ -114,10 +122,10 @@ export const CartSummary = ({
                 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-medium text-foreground truncate">
+                  <h4 className="font-semibold text-foreground truncate">
                     {item.menuItem.name}
                   </h4>
-                  <p className="text-sm text-primary font-semibold">
+                  <p className="text-sm text-primary font-bold mt-0.5">
                     {formatPrice(item.menuItem.price)}
                   </p>
                   
@@ -125,22 +133,22 @@ export const CartSummary = ({
                   <div className="flex items-center gap-2 mt-2">
                     <button
                       onClick={() => updateQuantity(item.menuItem._id, item.quantity - 1)}
-                      className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors"
+                      className="w-8 h-8 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-all hover:scale-110 active:scale-95"
                     >
-                      <Minus className="h-3.5 w-3.5" />
+                      <Minus className="h-4 w-4 text-primary" />
                     </button>
-                    <span className="font-medium w-6 text-center">{item.quantity}</span>
+                    <span className="font-bold text-base min-w-[24px] text-center">{item.quantity}</span>
                     <button
                       onClick={() => updateQuantity(item.menuItem._id, item.quantity + 1)}
-                      className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors"
+                      className="w-8 h-8 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-all hover:scale-110 active:scale-95"
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-4 w-4 text-primary" />
                     </button>
                     <button
                       onClick={() => removeItem(item.menuItem._id)}
-                      className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                      className="ml-auto w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all hover:scale-110"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
@@ -149,10 +157,10 @@ export const CartSummary = ({
           </div>
 
           {/* Totals - Seulement sous-total */}
-          <div className="p-4 border-t border-border bg-muted/30">
-            <div className="flex justify-between">
-              <span className="font-medium text-foreground">Sous-total</span>
-              <span className="font-bold text-lg text-foreground">{formatPrice(subtotal)}</span>
+          <div className="p-4 border-t border-border bg-gradient-to-r from-muted/30 to-muted/50">
+            <div className="flex justify-between items-center">
+              <span className="font-semibold text-foreground">Sous-total</span>
+              <span className="font-bold text-xl text-primary">{formatPrice(subtotal)}</span>
             </div>
           </div>
 
@@ -161,9 +169,9 @@ export const CartSummary = ({
             <div className="p-4">
               <Link
                 to="/cart"
-                className="block w-full py-3.5 bg-primary text-primary-foreground text-center font-semibold rounded-xl hover:bg-primary/90 transition-colors"
+                className="block w-full py-4 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-center font-bold rounded-xl hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-300"
               >
-                Commander
+                Commander 🚀
               </Link>
             </div>
           )}

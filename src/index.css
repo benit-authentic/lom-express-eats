@@ -173,6 +173,10 @@
     @apply bg-primary/15 text-primary;
   }
 
+  .status-ready {
+    @apply bg-blue-500/15 text-blue-600;
+  }
+
   .status-delivering {
     @apply bg-accent text-accent-foreground;
   }

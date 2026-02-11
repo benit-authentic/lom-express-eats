@@ -19,7 +19,7 @@ export interface CreateOrderData {
 }
 
 export interface UpdateOrderStatusData {
-  status: 'pending' | 'accepted' | 'preparing' | 'delivering' | 'delivered' | 'cancelled';
+  status: 'pending' | 'accepted' | 'preparing' | 'ready' | 'delivering' | 'delivered' | 'cancelled';
 }
 
 // Orders Service

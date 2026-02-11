@@ -127,6 +127,7 @@ const MyOrders = () => {
       pending: 'en attente',
       accepted: 'acceptée',
       preparing: 'en préparation',
+      ready: 'prête',
       delivering: 'en livraison',
       delivered: 'livrée',
       cancelled: 'annulée',
@@ -135,7 +136,7 @@ const MyOrders = () => {
   };
 
   const activeOrders = orders.filter((o) =>
-    ['pending', 'accepted', 'preparing', 'delivering'].includes(o.status)
+    ['pending', 'accepted', 'preparing', 'ready', 'delivering'].includes(o.status)
   );
   const completedOrders = orders.filter((o) =>
     ['delivered', 'cancelled'].includes(o.status)
