@@ -3,10 +3,12 @@ import { Search, Filter } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { MenuCard } from '@/components/MenuCard';
 import { CartSummary } from '@/components/CartSummary';
-import { MenuItem } from '@/types';
+import { MenuItem, MenuItemUpdate } from '@/types';
 import { cn } from '@/lib/utils';
 import { menuService } from '@/api';
 import { toast } from '@/hooks/use-toast';
+import { getSocket, initSocket } from '@/socket/socket';
+import { useAuthStore } from '@/stores/authStore';
 
 const categories = [
   { label: 'Tout', value: '' },
@@ -24,6 +26,7 @@ const Menu = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { token } = useAuthStore();
 
   // Fetch menu items from API
   useEffect(() => {
@@ -47,6 +50,56 @@ const Menu = () => {
 
     fetchMenu();
   }, [selectedCategory]);
+
+  // Socket: Real-time menu updates
+  useEffect(() => {
+    // Initialiser le socket si l'utilisateur est connecté
+    if (token) {
+      initSocket(token);
+    }
+    
+    const socket = getSocket();
+    
+    if (!socket) {
+      // Pas de socket = utilisateur non connecté, c'est normal pour la page menu publique
+      return;
+    }
+
+    console.log('🔌 Socket prêt, abonnement aux updates menu...');
+    
+    // 1. S'abonner aux mises à jour
+    socket.emit('joinMenuUpdates');
+    
+    // 2. Écouter les changements
+    const handleMenuUpdate = (data: MenuItemUpdate) => {
+      console.log('🔔 Notification reçue:', data);
+      // data: { menuItemId, name, isAvailable }
+      
+      // Mettre à jour l'état local
+      setMenuItems(prev => 
+        prev.map(item => 
+          item._id === data.menuItemId 
+            ? { ...item, isAvailable: data.isAvailable }
+            : item
+        )
+      );
+      
+      // Optionnel: Afficher un toast
+      toast({
+        title: data.isAvailable ? '✅ Disponible' : '❌ Indisponible',
+        description: `${data.name} est maintenant ${data.isAvailable ? 'disponible' : 'indisponible'}`,
+      });
+    };
+    
+    socket.on('menuItemUpdate', handleMenuUpdate);
+    
+    // 3. Cleanup au démontage
+    return () => {
+      socket.emit('leaveMenuUpdates');
+      socket.off('menuItemUpdate', handleMenuUpdate);
+      console.log('🔌 Désabonnement du menu');
+    };
+  }, [token]);
 
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {
@@ -140,10 +193,10 @@ const Menu = () => {
             {/* Featured section */}
             {featuredItems.length > 0 && selectedCategory === '' && !searchQuery && (
               <section className="mb-8">
-                <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                <h2 className="text-xl font-bold text-foreground mb-5 flex items-center gap-2">
                   ⭐ Les plus populaires
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                   {featuredItems.map((item) => (
                     <MenuCard key={item._id} item={item} />
                   ))}
@@ -154,12 +207,12 @@ const Menu = () => {
             {/* All items */}
             <section>
               {searchQuery || selectedCategory !== '' ? (
-                <h2 className="text-xl font-bold text-foreground mb-4">
+                <h2 className="text-xl font-bold text-foreground mb-5">
                   {filteredItems.length} résultat{filteredItems.length > 1 ? 's' : ''}
                   {selectedCategory !== '' && ` dans "${categories.find(c => c.value === selectedCategory)?.label}"`}
                 </h2>
               ) : (
-                <h2 className="text-xl font-bold text-foreground mb-4">
+                <h2 className="text-xl font-bold text-foreground mb-5">
                   Tout le menu
                 </h2>
               )}
@@ -183,7 +236,7 @@ const Menu = () => {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                   {(searchQuery || selectedCategory !== '' ? filteredItems : regularItems).map((item) => (
                     <MenuCard key={item._id} item={item} />
                   ))}

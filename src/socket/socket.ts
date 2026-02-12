@@ -1,5 +1,5 @@
 import { io, Socket } from 'socket.io-client';
-import type { Order, OrderStatusUpdate, AvailableOrder, DriverLocationUpdate } from '@/types';
+import type { Order, OrderStatusUpdate, AvailableOrder, DriverLocationUpdate, MenuItemUpdate } from '@/types';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
@@ -226,6 +226,61 @@ export const unsubscribeFromDriverLocation = (callback: (data: DriverLocationUpd
   socket.off('driver-location-update', callback);
 };
 
+//
+// ========== Menu real-time updates ==========
+//
+
+/**
+ * Join menu updates room for real-time menu item availability changes
+ * Call this when user visits the menu page
+ */
+export const joinMenuUpdates = (): void => {
+  if (!socket) {
+    console.warn('⚠️ Socket not initialized. Cannot join menu updates.');
+    return;
+  }
+
+  socket.emit('joinMenuUpdates');
+  console.log('📋 Joined menu updates room');
+};
+
+/**
+ * Leave menu updates room
+ * Call this when user leaves the menu page
+ */
+export const leaveMenuUpdates = (): void => {
+  if (!socket) return;
+
+  socket.emit('leaveMenuUpdates');
+  console.log('📋 Left menu updates room');
+};
+
+/**
+ * Subscribe to menu item updates
+ * Listen for real-time changes in menu item availability
+ * @param callback - Function to call when a menu item is updated
+ */
+export const subscribeToMenuUpdates = (callback: (data: MenuItemUpdate) => void): void => {
+  if (!socket) {
+    console.warn('⚠️ Socket not initialized. Cannot subscribe to menu updates.');
+    return;
+  }
+
+  socket.on('menuItemUpdate', (data: MenuItemUpdate) => {
+    console.log('🔄 Plat mis à jour:', data);
+    callback(data);
+  });
+};
+
+/**
+ * Unsubscribe from menu item updates
+ */
+export const unsubscribeFromMenuUpdates = (callback: (data: MenuItemUpdate) => void): void => {
+  if (!socket) return;
+
+  socket.off('menuItemUpdate', callback);
+};
+
 export default { 
   initSocket, 
   getSocket, 
@@ -242,5 +297,9 @@ export default {
   subscribeToDriverLocation,
   unsubscribeFromNewOrdersReady,
   unsubscribeFromOrderTaken,
-  unsubscribeFromDriverLocation
+  unsubscribeFromDriverLocation,
+  joinMenuUpdates,
+  leaveMenuUpdates,
+  subscribeToMenuUpdates,
+  unsubscribeFromMenuUpdates
 };

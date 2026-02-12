@@ -57,6 +57,13 @@ export interface OrderStatusUpdate {
   status: string;
 }
 
+// Menu update types
+export interface MenuItemUpdate {
+  menuItemId: string;
+  name: string;
+  isAvailable: boolean;
+}
+
 // Delivery Driver types
 export interface DeliveryDriver {
   _id: string;

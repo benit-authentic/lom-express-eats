@@ -49,13 +49,13 @@ export const MenuCard = ({ item, className }: MenuCardProps) => {
   return (
     <div
       className={cn(
-        "card-elevated overflow-hidden group hover:shadow-2xl transition-all duration-300",
+        "card-elevated overflow-hidden group hover:shadow-2xl transition-all duration-300 flex flex-col",
         !item.isAvailable && "opacity-60",
         className
       )}
     >
       {/* Image */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-muted to-muted/50">
+      <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-muted to-muted/50 shrink-0">
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
@@ -89,19 +89,19 @@ export const MenuCard = ({ item, className }: MenuCardProps) => {
       </div>
 
       {/* Content */}
-      <div className="p-4 space-y-3">
+      <div className="p-5 space-y-3.5 flex-1 flex flex-col">
         {/* Category */}
-        <span className="inline-block text-xs font-bold text-primary/80 uppercase tracking-wider bg-primary/10 px-2 py-1 rounded-lg">
+        <span className="inline-block text-xs font-bold text-primary/80 uppercase tracking-wider bg-primary/10 px-2 py-1 rounded-lg w-fit">
           {item.category}
         </span>
         
         {/* Name */}
-        <h3 className="font-bold text-lg text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+        <h3 className="font-bold text-lg text-foreground line-clamp-2 group-hover:text-primary transition-colors min-h-[3.5rem]">
           {item.name}
         </h3>
         
         {/* Description */}
-        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed min-h-[2.5rem] flex-1">
           {item.description}
         </p>
 
@@ -114,23 +114,23 @@ export const MenuCard = ({ item, className }: MenuCardProps) => {
         )}
 
         {/* Price & Add button */}
-        <div className="flex items-center justify-between pt-2">
-          <span className="text-2xl font-bold text-primary">
+        <div className="flex flex-col gap-3 pt-2 mt-auto">
+          <div className="text-xl font-bold text-primary">
             {formatPrice(item.price)}
-          </span>
+          </div>
           
           {item.isAvailable && (
             <button
               onClick={handleAddToCart}
               className={cn(
-                "relative flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold transition-all duration-300",
+                "relative flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 w-full",
                 "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground",
-                "hover:shadow-lg hover:scale-110 active:scale-95",
+                "hover:shadow-lg hover:scale-105 active:scale-95",
                 "group/button"
               )}
             >
               <Plus className="h-4 w-4 transition-transform group-hover/button:rotate-90" />
-              <span>Ajouter</span>
+              <span>Ajouter au panier</span>
               
               {quantityInCart > 0 && (
                 <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 bg-white text-primary text-xs font-bold rounded-full flex items-center justify-center shadow-md animate-pulse">

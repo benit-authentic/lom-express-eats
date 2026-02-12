@@ -1,10 +1,12 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingCart, User, Menu, X, LayoutDashboard, ClipboardList, LogOut, ChevronDown, Star, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 import { useCartStore } from '@/stores/cartStore';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
 import logoCheft from '@/assets/logo-cheft.png';
+import { toast } from '@/hooks/use-toast';
+import { disconnectSocket } from '@/socket/socket';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,8 +19,30 @@ export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const totalItems = useCartStore((state) => state.getTotalItems());
   const { isAuthenticated, user, logout } = useAuthStore();
+
+  // Fonction de déconnexion améliorée
+  const handleLogout = () => {
+    // 1. Déconnecter le socket
+    disconnectSocket();
+    
+    // 2. Déconnecter l'utilisateur
+    logout();
+    
+    // 3. Afficher un toast de confirmation
+    toast({
+      title: '✅ Déconnexion réussie',
+      description: 'À bientôt !',
+    });
+    
+    // 4. Rediriger vers la page d'accueil
+    navigate('/');
+    
+    // 5. Fermer le menu mobile si ouvert
+    setMobileMenuOpen(false);
+  };
 
   // Navigation links dynamiques basés sur le rôle
   const getNavLinks = () => {
@@ -173,7 +197,7 @@ export const Header = () => {
                     </>
                   )}
                   <DropdownMenuItem
-                    onClick={logout}
+                    onClick={handleLogout}
                     className="cursor-pointer text-destructive focus:text-destructive"
                   >
                     <LogOut className="mr-2 h-4 w-4" />
@@ -183,13 +207,24 @@ export const Header = () => {
               </DropdownMenu>
             </div>
           ) : (
-            <Link
-              to="/login"
-              className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors"
-            >
-              <User className="h-4 w-4" />
-              Connexion
-            </Link>
+            <>
+              {/* Desktop */}
+              <Link
+                to="/login"
+                className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+              >
+                <User className="h-4 w-4" />
+                Connexion
+              </Link>
+              {/* Mobile - Bouton visible en permanence */}
+              <Link
+                to="/login"
+                className="md:hidden flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                <User className="h-4 w-4" />
+                <span className="hidden sm:inline">Connexion</span>
+              </Link>
+            </>
           )}
 
           {/* Mobile menu button */}
@@ -253,10 +288,7 @@ export const Header = () => {
                   </Link>
                 )}
                 <button
-                  onClick={() => {
-                    logout();
-                    setMobileMenuOpen(false);
-                  }}
+                  onClick={handleLogout}
                   className="flex items-center gap-3 w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
                 >
                   <LogOut className="h-5 w-5" />
