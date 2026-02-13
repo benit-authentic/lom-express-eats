@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Loader2, RefreshCw, MapPin, Phone, Clock, DollarSign } from 'lucide-react';
+import { Package, Loader2, RefreshCw, MapPin, Phone, Clock, DollarSign, Navigation } from 'lucide-react';
 import { AvailableOrder, OrderStatus } from '@/types';
 import { deliveryService } from '@/api';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { playNotificationSound } from '@/lib/notification-sound';
+import { generateGoogleMapsUrl } from '@/lib/geolocation';
 import { 
   subscribeToNewOrdersReady, 
   subscribeToOrderTaken,
@@ -183,32 +184,62 @@ const DeliveryDriverDashboard = () => {
     return new Intl.NumberFormat('fr-FR').format(amount);
   };
 
-  const OrderCard = ({ order, showTakeButton }: { order: AvailableOrder; showTakeButton: boolean }) => (
-    <div className="bg-card border border-border rounded-xl p-4 space-y-3 hover:shadow-lg transition-shadow">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="font-bold text-lg text-foreground">{order.orderNumber}</p>
-          <p className="text-sm text-muted-foreground">{order.customer.name}</p>
-        </div>
-        <div className="text-right">
-          <p className="font-bold text-primary">{formatCurrency(order.totalAmount)} FCFA</p>
-          {order.distance && (
-            <p className="text-xs text-muted-foreground">{order.distance.toFixed(1)} km</p>
-          )}
-        </div>
-      </div>
+  const OrderCard = ({ order, showTakeButton }: { order: AvailableOrder; showTakeButton: boolean }) => {
+    const hasGPS = order.deliveryAddress?.gpsCoordinates?.latitude && order.deliveryAddress?.gpsCoordinates?.longitude;
+    
+    const handleOpenMaps = () => {
+      if (hasGPS) {
+        const url = generateGoogleMapsUrl(
+          order.deliveryAddress.gpsCoordinates!.latitude,
+          order.deliveryAddress.gpsCoordinates!.longitude
+        );
+        window.open(url, '_blank');
+      }
+    };
 
-      <div className="space-y-2">
-        {/* Adresse */}
-        <div className="flex items-start gap-2">
-          <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-          <div className="text-sm">
-            <p className="text-foreground">{order.deliveryAddress.landmark}</p>
-            {order.deliveryAddress.zone && (
-              <p className="text-muted-foreground">{order.deliveryAddress.zone}</p>
+    return (
+      <div className="bg-card border border-border rounded-xl p-4 space-y-3 hover:shadow-lg transition-shadow">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="font-bold text-lg text-foreground">{order.orderNumber}</p>
+            <p className="text-sm text-muted-foreground">{order.customer.name}</p>
+          </div>
+          <div className="text-right">
+            <p className="font-bold text-primary">{formatCurrency(order.totalAmount)} FCFA</p>
+            {order.distance && (
+              <p className="text-xs text-muted-foreground">{order.distance.toFixed(1)} km</p>
             )}
           </div>
         </div>
+
+        <div className="space-y-2">
+          {/* Adresse */}
+          <div className="flex items-start gap-2">
+            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+            <div className="text-sm flex-1">
+              <p className="text-foreground">{order.deliveryAddress.landmark}</p>
+              {hasGPS ? (
+                <p className="text-muted-foreground text-xs">
+                  📍 GPS: {order.deliveryAddress.gpsCoordinates!.latitude.toFixed(5)}, {order.deliveryAddress.gpsCoordinates!.longitude.toFixed(5)}
+                </p>
+              ) : order.deliveryAddress.zone ? (
+                <p className="text-muted-foreground">{order.deliveryAddress.zone}</p>
+              ) : (
+                <p className="text-muted-foreground text-xs">📍 Coordonnées GPS non disponibles</p>
+              )}
+            </div>
+          </div>
+
+          {/* Bouton Google Maps */}
+          {hasGPS && (
+            <button
+              onClick={handleOpenMaps}
+              className="flex items-center gap-2 w-full py-2 px-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors"
+            >
+              <Navigation className="h-4 w-4" />
+              <span>Ouvrir l'itinéraire dans Google Maps</span>
+            </button>
+          )}
 
         {/* Téléphone */}
         <div className="flex items-center gap-2">
@@ -265,8 +296,9 @@ const DeliveryDriverDashboard = () => {
           📦 Voir les détails
         </Link>
       )}
-    </div>
-  );
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background pb-6">

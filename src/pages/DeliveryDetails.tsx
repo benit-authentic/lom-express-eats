@@ -5,6 +5,7 @@ import { AvailableOrder, DriverLocationUpdate } from '@/types';
 import { deliveryService } from '@/api';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { generateGoogleMapsUrl } from '@/lib/geolocation';
 
 const DeliveryDetails = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -144,9 +145,17 @@ const DeliveryDetails = () => {
   };
 
   const openGoogleMaps = () => {
-    if (!order?.deliveryAddress.gpsCoordinates) return;
+    if (!order?.deliveryAddress.gpsCoordinates) {
+      toast({
+        title: 'Coordonnées GPS manquantes',
+        description: 'Impossible d\'ouvrir l\'itinéraire sans coordonnées GPS',
+        variant: 'destructive',
+      });
+      return;
+    }
     const { latitude, longitude } = order.deliveryAddress.gpsCoordinates;
-    window.open(`https://www.google.com/maps?q=${latitude},${longitude}`, '_blank');
+    const url = generateGoogleMapsUrl(latitude, longitude);
+    window.open(url, '_blank');
   };
 
   const formatCurrency = (amount: number) => {
@@ -221,10 +230,15 @@ const DeliveryDetails = () => {
           <div className="space-y-2">
             <div className="flex items-start gap-2">
               <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-              <div className="text-sm">
+              <div className="text-sm flex-1">
                 <p className="text-foreground font-medium">{order.deliveryAddress.landmark}</p>
                 {order.deliveryAddress.zone && (
                   <p className="text-muted-foreground">{order.deliveryAddress.zone}</p>
+                )}
+                {order.deliveryAddress.gpsCoordinates && (
+                  <p className="text-muted-foreground text-xs mt-1">
+                    📍 GPS: {order.deliveryAddress.gpsCoordinates.latitude.toFixed(5)}, {order.deliveryAddress.gpsCoordinates.longitude.toFixed(5)}
+                  </p>
                 )}
               </div>
             </div>
@@ -232,11 +246,19 @@ const DeliveryDetails = () => {
             {order.deliveryAddress.gpsCoordinates && (
               <button
                 onClick={openGoogleMaps}
-                className="w-full py-2 px-4 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
               >
                 <Navigation className="h-4 w-4" />
-                Ouvrir dans Google Maps
+                Ouvrir l'itinéraire dans Google Maps
               </button>
+            )}
+
+            {!order.deliveryAddress.gpsCoordinates && (
+              <div className="w-full py-2 px-4 bg-muted/50 rounded-lg text-center">
+                <p className="text-xs text-muted-foreground">
+                  📍 Coordonnées GPS non disponibles
+                </p>
+              </div>
             )}
 
             {order.distance && (
