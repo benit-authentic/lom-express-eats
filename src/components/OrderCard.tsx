@@ -16,7 +16,6 @@ interface OrderCardProps {
 const statusConfig: Record<OrderStatus, { label: string; class: string; icon: string }> = {
   pending: { label: 'En attente', class: 'status-pending', icon: '⏳' },
   accepted: { label: 'Acceptée', class: 'status-accepted', icon: '✅' },
-  preparing: { label: 'En préparation', class: 'status-preparing', icon: '👨‍🍳' },
   ready: { label: 'Prête', class: 'status-ready', icon: '🎯' },
   delivering: { label: 'En livraison', class: 'status-delivering', icon: '🛵' },
   delivered: { label: 'Livrée', class: 'status-delivered', icon: '✨' },
@@ -25,8 +24,7 @@ const statusConfig: Record<OrderStatus, { label: string; class: string; icon: st
 
 const nextStatus: Record<OrderStatus, OrderStatus | null> = {
   pending: 'accepted',
-  accepted: 'preparing',
-  preparing: 'ready',
+  accepted: 'ready',
   ready: 'delivering',
   delivering: 'delivered',
   delivered: null,

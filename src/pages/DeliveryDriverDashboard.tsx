@@ -109,7 +109,7 @@ const DeliveryDriverDashboard = () => {
         deliveryFee: order.deliveryFee || 0,
         distance: order.distance,
         estimatedDeliveryTime: order.estimatedDeliveryTime,
-        status: 'preparing' as OrderStatus,
+        status: 'ready' as OrderStatus,
         items: order.items || [],
         paymentMethod: order.paymentMethod || 'cash',
         createdAt: order.createdAt || new Date().toISOString(),

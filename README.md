@@ -55,7 +55,7 @@
 
 - 📊 **Dashboard complet** avec statistiques (CA, commandes, clients)
 - 🍽️ **Gestion du menu** (CRUD items, disponibilité, images Cloudinary)
-- 📦 **Gestion des commandes** avec workflow (pending → accepted → preparing → delivering → delivered)
+- 📦 **Gestion des commandes** avec workflow (pending → accepted → ready → delivering → delivered)
 - 🗺️ **Gestion des zones** de livraison avec tarifs personnalisés
 - 👥 **Modération utilisateurs** (ban/unban, statistiques)
 - 🚚 **Gestion des livreurs** (création comptes, liste des drivers)

@@ -188,7 +188,7 @@ const DeliveryDetails = () => {
           <div>
             <h1 className="font-bold text-foreground">{order.orderNumber}</h1>
             <p className="text-xs text-muted-foreground">
-              {order.status === 'preparing' ? 'Prête à livrer' : order.status === 'delivering' ? 'En livraison' : 'Livrée'}
+              {order.status === 'ready' ? 'Prête à livrer' : order.status === 'delivering' ? 'En livraison' : 'Livrée'}
             </p>
           </div>
         </div>
@@ -198,12 +198,12 @@ const DeliveryDetails = () => {
         {/* Status */}
         <div className={cn(
           'p-4 rounded-xl border-2',
-          order.status === 'preparing' && 'bg-orange-50 border-orange-200',
+          order.status === 'ready' && 'bg-orange-50 border-orange-200',
           order.status === 'delivering' && 'bg-blue-50 border-blue-200',
           order.status === 'delivered' && 'bg-green-50 border-green-200'
         )}>
           <p className="text-center font-semibold">
-            {order.status === 'preparing' && '📦 Commande prête à livrer'}
+            {order.status === 'ready' && '📦 Commande prête à livrer'}
             {order.status === 'delivering' && '🚚 Livraison en cours'}
             {order.status === 'delivered' && '✅ Livraison terminée'}
           </p>
@@ -323,7 +323,7 @@ const DeliveryDetails = () => {
 
         {/* Actions */}
         <div className="space-y-3">
-          {order.status === 'preparing' && (
+          {order.status === 'ready' && (
             <button
               onClick={handleStartDelivery}
               disabled={isStarting}

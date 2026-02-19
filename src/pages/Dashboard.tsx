@@ -29,7 +29,7 @@ import { subscribeToNewOrders, subscribeToOrderUpdates, unsubscribeFromNewOrders
 import { useAuthStore } from '@/stores/authStore';
 
 type TabType = 'overview' | 'orders' | 'menu' | 'zones' | 'users' | 'leaderboard' | 'drivers';
-type OrderFilterType = 'all' | 'pending' | 'accepted' | 'preparing' | 'ready' | 'delivering' | 'completed';
+type OrderFilterType = 'all' | 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
 
 const Dashboard = () => {
   const { token, user } = useAuthStore();
@@ -173,7 +173,6 @@ const Dashboard = () => {
       const statusLabels: Record<OrderStatus, string> = {
         pending: 'en attente',
         accepted: 'acceptée',
-        preparing: 'en préparation',
         ready: 'prête',
         delivering: 'en livraison',
         delivered: 'livrée',
@@ -206,7 +205,6 @@ const Dashboard = () => {
 
   const pendingOrders = orders.filter((o) => o.status === 'pending');
   const acceptedOrders = orders.filter((o) => o.status === 'accepted');
-  const preparingOrders = orders.filter((o) => o.status === 'preparing');
   const readyOrders = orders.filter((o) => o.status === 'ready');
   const deliveringOrders = orders.filter((o) => o.status === 'delivering');
   const completedOrders = orders.filter((o) => ['delivered', 'cancelled'].includes(o.status));
@@ -216,23 +214,21 @@ const Dashboard = () => {
     switch (orderFilter) {
       case 'pending': return pendingOrders;
       case 'accepted': return acceptedOrders;
-      case 'preparing': return preparingOrders;
       case 'ready': return readyOrders;
       case 'delivering': return deliveringOrders;
       case 'completed': return completedOrders;
       case 'all':
       default:
-        return [...pendingOrders, ...acceptedOrders, ...preparingOrders, ...readyOrders, ...deliveringOrders];
+        return [...pendingOrders, ...acceptedOrders, ...readyOrders, ...deliveringOrders];
     }
   };
 
   const filteredOrders = getFilteredOrders();
 
   const orderFilterButtons = [
-    { id: 'all' as const, label: 'Toutes', count: pendingOrders.length + acceptedOrders.length + preparingOrders.length + readyOrders.length + deliveringOrders.length, emoji: '📦' },
+    { id: 'all' as const, label: 'Toutes', count: pendingOrders.length + acceptedOrders.length + readyOrders.length + deliveringOrders.length, emoji: '📦' },
     { id: 'pending' as const, label: 'En attente', count: pendingOrders.length, emoji: '⏳' },
     { id: 'accepted' as const, label: 'Acceptées', count: acceptedOrders.length, emoji: '✅' },
-    { id: 'preparing' as const, label: 'En préparation', count: preparingOrders.length, emoji: '👨‍🍳' },
     { id: 'ready' as const, label: 'Prêtes', count: readyOrders.length, emoji: '🎯' },
     { id: 'delivering' as const, label: 'En livraison', count: deliveringOrders.length, emoji: '🛵' },
     { id: 'completed' as const, label: 'Terminées', count: completedOrders.length, emoji: '✨' },
@@ -247,7 +243,7 @@ const Dashboard = () => {
 
   const tabs = [
     { id: 'overview' as const, label: 'Vue d\'ensemble', icon: LayoutDashboard },
-    { id: 'orders' as const, label: 'Commandes', icon: ShoppingBag, badge: pendingOrders.length + acceptedOrders.length + preparingOrders.length + readyOrders.length + deliveringOrders.length },
+    { id: 'orders' as const, label: 'Commandes', icon: ShoppingBag, badge: pendingOrders.length + acceptedOrders.length + readyOrders.length + deliveringOrders.length },
     { id: 'menu' as const, label: 'Menu', icon: UtensilsCrossed },
     { id: 'zones' as const, label: 'Zones', icon: MapPin },
     { id: 'users' as const, label: 'Utilisateurs', icon: Users },

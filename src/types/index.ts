@@ -50,7 +50,7 @@ export interface CartItem {
 }
 
 // Order types
-export type OrderStatus = 'pending' | 'accepted' | 'preparing' | 'ready' | 'delivering' | 'delivered' | 'cancelled';
+export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'delivered' | 'cancelled';
 
 export interface OrderStatusUpdate {
   orderId: string;

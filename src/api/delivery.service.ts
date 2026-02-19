@@ -52,7 +52,7 @@ export const getMyDeliveries = async (status?: string) => {
   );
 };
 
-// Démarrer la livraison (preparing → delivering)
+// Démarrer la livraison (ready → delivering)
 export const startDelivery = async (orderId: string) => {
   return api.patch(`/delivery/start/${orderId}`);
 };
