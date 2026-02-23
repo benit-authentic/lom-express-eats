@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Clock, MapPin, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { useAuthStore } from '@/stores/authStore';
+import { menuService, MenuItem } from '@/api/menu.service';
 import heroFood from '@/assets/hero-food.jpg';
 import logoCheft from '@/assets/logo-cheft.png';
 
@@ -10,7 +11,7 @@ const features = [
   {
     icon: '🍲',
     title: 'Cuisine locale',
-    description: 'Savourez les meilleurs plats togolais préparés avec passion',
+    description: 'Les meilleurs plats préparés avec passion par CHEF T',
   },
   {
     icon: '⚡',
@@ -29,16 +30,28 @@ const features = [
   },
 ];
 
-const popularDishes = [
-  { name: 'Riz sauce arachide', price: 1500, emoji: '🥜' },
-  { name: 'Poulet braisé', price: 3000, emoji: '🍗' },
-  { name: 'Fufu + sauce graine', price: 2000, emoji: '🍛' },
-  { name: 'Poisson grillé', price: 4500, emoji: '🐟' },
-];
-
 const Index = () => {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuthStore();
+  const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([]);
+
+  // Charger des plats du menu pour la vitrine
+  useEffect(() => {
+    const loadMenuItems = async () => {
+      try {
+        const response = await menuService.getMenu({ isAvailable: true });
+        const items = response.data?.menuItems || [];
+        console.log('📋 Plats chargés:', items.length);
+        // Mélanger et prendre 4 plats aléatoires
+        const shuffled = [...items].sort(() => Math.random() - 0.5);
+        setFeaturedItems(shuffled.slice(0, 4));
+      } catch (error) {
+        console.error('Erreur lors du chargement du menu:', error);
+      }
+    };
+
+    loadMenuItems();
+  }, []);
 
   // Rediriger chaque utilisateur vers sa page appropriée selon son rôle
   useEffect(() => {
@@ -81,12 +94,12 @@ const Index = () => {
             </div>
             
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-primary-foreground leading-tight">
-              Les saveurs du<br />
-              <span className="text-primary">Togo</span> à votre porte
+              Les saveurs de<br />
+              <span className="text-primary">CHEF T</span> à votre porte
             </h1>
             
             <p className="text-lg text-primary-foreground/80 max-w-md">
-              Commandez vos plats togolais préférés et faites-vous livrer en quelques minutes à Lomé.
+              Découvrez les délicieux plats de CHEF T et faites-vous livrer en quelques minutes à Lomé.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -144,28 +157,50 @@ const Index = () => {
         <div className="container">
           <div className="text-center mb-10">
             <h2 className="text-3xl font-bold text-foreground mb-2">
-              Les plus commandés
+              Notre menu
             </h2>
             <p className="text-muted-foreground">
-              Découvrez les favoris de nos clients
+              Découvrez quelques-uns de nos délicieux plats
             </p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {popularDishes.map((dish, index) => (
-              <div
-                key={index}
-                className="card-elevated p-4 md:p-6 text-center group cursor-pointer"
-              >
-                <div className="text-5xl md:text-6xl mb-4 transition-transform duration-300 group-hover:scale-110">
-                  {dish.emoji}
+            {featuredItems.length > 0 ? (
+              featuredItems.map((item) => (
+                <Link
+                  key={item._id}
+                  to="/menu"
+                  className="card-elevated p-4 md:p-6 text-center group cursor-pointer hover:shadow-xl transition-shadow"
+                >
+                  {item.imageUrl ? (
+                    <div className="w-full aspect-square mb-4 overflow-hidden rounded-lg">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-5xl md:text-6xl mb-4 transition-transform duration-300 group-hover:scale-110">
+                      🍽️
+                    </div>
+                  )}
+                  <h4 className="font-semibold text-foreground mb-1 line-clamp-2">{item.name}</h4>
+                  <p className="text-primary font-bold">
+                    {new Intl.NumberFormat('fr-TG').format(item.price)} FCFA
+                  </p>
+                </Link>
+              ))
+            ) : (
+              // Affichage de skeleton loading
+              [1, 2, 3, 4].map((i) => (
+                <div key={i} className="card-elevated p-4 md:p-6 text-center animate-pulse">
+                  <div className="w-full aspect-square mb-4 bg-muted rounded-lg"></div>
+                  <div className="h-4 bg-muted rounded mb-2"></div>
+                  <div className="h-4 bg-muted rounded w-20 mx-auto"></div>
                 </div>
-                <h4 className="font-semibold text-foreground mb-1">{dish.name}</h4>
-                <p className="text-primary font-bold">
-                  {new Intl.NumberFormat('fr-TG').format(dish.price)} FCFA
-                </p>
-              </div>
-            ))}
+              ))
+            )}
           </div>
 
           <div className="text-center mt-10">
@@ -177,25 +212,6 @@ const Index = () => {
               <ArrowRight className="h-5 w-5" />
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 bg-secondary">
-        <div className="container text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-secondary-foreground mb-4">
-            Vous avez un restaurant ?
-          </h2>
-          <p className="text-secondary-foreground/80 mb-8 max-w-md mx-auto">
-            Rejoignez Lomé Food Express et touchez des milliers de clients affamés !
-          </p>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-semibold hover:bg-primary/90 transition-colors"
-          >
-            Devenir partenaire
-            <ArrowRight className="h-5 w-5" />
-          </Link>
         </div>
       </section>
 

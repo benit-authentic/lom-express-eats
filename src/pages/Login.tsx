@@ -261,8 +261,6 @@ const Login = () => {
 
           {/* Demo credentials */}
           <div className="p-4 bg-muted rounded-xl text-center text-sm">
-            <p className="text-muted-foreground mb-2">Compte démo restaurant :</p>
-            <p className="font-mono text-foreground">📱 90 00 00 01 | 🔑 demo123</p>
           </div>
         </div>
       </main>
