@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import logoCheft from '@/assets/logo-cheft.png';
 import { toast } from '@/hooks/use-toast';
 import { disconnectSocket } from '@/socket/socket';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -101,6 +102,9 @@ export const Header = () => {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          {/* Theme Toggle */}
+          <ThemeToggle />
+
           {/* Loyalty Points (Client only) */}
           {isAuthenticated && user?.role === 'client' && (
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20">
