@@ -83,7 +83,7 @@ const Index = () => {
             alt="Cuisine togolaise"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-foreground/90 via-foreground/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-transparent" />
         </div>
 
         <div className="container relative py-20 md:py-32">
@@ -216,19 +216,21 @@ const Index = () => {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 bg-foreground">
-        <div className="container text-center text-primary-foreground/60 text-sm">
+      <footer className="py-8 bg-sidebar-background">
+        <div className="container text-center text-sidebar-foreground/60 text-sm">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <img 
-              src={logoCheft} 
-              alt="Logo Cheft" 
-              className="h-8 w-auto object-contain"
-            />
-            <span className="font-bold text-primary-foreground">
+            <span className="inline-flex items-center justify-center rounded-sm bg-white p-0.5">
+              <img 
+                src={logoCheft} 
+                alt="Logo Cheft" 
+                className="h-8 w-auto object-contain"
+              />
+            </span>
+            <span className="font-bold text-sidebar-foreground">
               Lomé Food Express
             </span>
           </div>
-          <p className="text-xs text-primary-foreground/40">
+          <p className="text-xs text-sidebar-foreground/40">
             Développé par{' '}
             <a 
               href="https://www.linkedin.com/in/benit-edouh-sewa/" 

@@ -68,11 +68,13 @@ export const Header = () => {
       <div className="container flex items-center justify-between h-16">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 group">
-          <img 
-            src={logoCheft} 
-            alt="Logo Cheft" 
-            className="h-10 w-auto object-contain transition-transform group-hover:scale-110 duration-300"
-          />
+          <span className="inline-flex items-center justify-center rounded-sm bg-white p-0.5">
+            <img 
+              src={logoCheft} 
+              alt="Logo Cheft" 
+              className="h-10 w-auto object-contain transition-transform group-hover:scale-110 duration-300"
+            />
+          </span>
           <span className="font-bold text-lg text-foreground">
             Lomé Food <span className="text-primary">Express</span>
           </span>
