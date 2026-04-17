@@ -1,7 +1,11 @@
 import { io, Socket } from 'socket.io-client';
 import type { Order, OrderStatusUpdate, AvailableOrder, DriverLocationUpdate, MenuItemUpdate } from '@/types';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+// Si VITE_SOCKET_URL est vide (Option B : proxy Nginx),
+// Socket.IO se connecte automatiquement à la même origine (window.location.origin)
+// → le navigateur est sur http://localhost → il se connecte à http://localhost
+// → Nginx reçoit /socket.io et proxy vers le backend en interne
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || window.location.origin;
 
 let socket: Socket | null = null;
 
