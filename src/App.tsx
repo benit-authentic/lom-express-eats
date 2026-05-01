@@ -12,6 +12,7 @@ import MyOrders from "./pages/MyOrders";
 import Dashboard from "./pages/Dashboard";
 import DeliveryDriverDashboard from "./pages/DeliveryDriverDashboard";
 import DeliveryDetails from "./pages/DeliveryDetails";
+import OrdersWall from "./pages/OrdersWall";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,6 +41,14 @@ const App = () => (
             element={
               <ProtectedRoute requireRole="restaurant">
                 <Dashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/wall" 
+            element={
+              <ProtectedRoute requireRole="restaurant">
+                <OrdersWall />
               </ProtectedRoute>
             } 
           />

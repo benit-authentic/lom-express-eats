@@ -87,4 +87,13 @@ export const ordersService = {
     const response = await api.get('/orders/stats/today');
     return response.data;
   },
+
+  /**
+   * Assign a delivery driver to an order (Restaurant/Admin)
+   * Best-effort: tries common endpoint shapes
+   */
+  assignDriver: async (orderId: string, driverId: string) => {
+    const response = await api.patch(`/orders/${orderId}/assign-driver`, { driverId });
+    return response.data;
+  },
 };
