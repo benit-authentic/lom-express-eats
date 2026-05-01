@@ -13,6 +13,7 @@ import {
   MapPin,
   Trophy,
   Truck,
+  Monitor,
 } from 'lucide-react';
 import { OrderCard } from '@/components/OrderCard';
 import { MenuManagement } from '@/components/MenuManagement';
@@ -269,13 +270,30 @@ const Dashboard = () => {
             </div>
           </div>
           
-          <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors"
-          >
-            <RefreshCw className={cn("h-5 w-5", isRefreshing && "animate-spin")} />
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/wall"
+              className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-semibold"
+              title="Vue mur des commandes (écran mural)"
+            >
+              <Monitor className="h-4 w-4" />
+              Mode mural
+            </Link>
+            <Link
+              to="/wall"
+              className="sm:hidden p-2.5 rounded-xl bg-primary text-primary-foreground"
+              aria-label="Mode mural"
+            >
+              <Monitor className="h-5 w-5" />
+            </Link>
+            <button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors"
+            >
+              <RefreshCw className={cn("h-5 w-5", isRefreshing && "animate-spin")} />
+            </button>
+          </div>
         </div>
       </header>
 
