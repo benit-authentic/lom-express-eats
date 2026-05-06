@@ -111,6 +111,16 @@ const statusVisual: Record<OrderStatus, StatusVisual> = {
   },
 };
 
+// Fallback pour un statut inconnu
+const defaultStatusVisual: StatusVisual = {
+  label: 'INCONNU',
+  emoji: '❓',
+  bg: 'bg-gray-500/15 dark:bg-gray-500/20 border-gray-500/40',
+  ring: 'ring-gray-500/60',
+  dot: 'bg-gray-500',
+  text: 'text-gray-700 dark:text-gray-300',
+};
+
 function timeAgo(dateString: string) {
   const diff = Date.now() - new Date(dateString).getTime();
   const m = Math.floor(diff / 60000);
@@ -147,19 +157,39 @@ const OrdersWall = () => {
 
   const fetchOrders = async () => {
     try {
+      console.log('📥 OrdersWall: Fetching orders...');
       const response = await ordersService.getOrders();
-      setOrders(response.data?.orders || []);
+      console.log('📥 OrdersWall: Response received:', response);
+      const orders = response.data?.orders || [];
+      
+      // Log les statuts uniques pour debug
+      const statuses = new Set(orders.map(o => o.status));
+      console.log('📥 OrdersWall: Statuts trouvés:', Array.from(statuses));
+      
+      // Log les commandes avec statut invalide
+      const invalidOrders = orders.filter(o => !['pending', 'accepted', 'ready', 'delivering', 'delivered', 'cancelled'].includes(o.status));
+      if (invalidOrders.length > 0) {
+        console.warn('⚠️ OrdersWall: Commandes avec statut invalide:', invalidOrders.map(o => ({ id: o._id, status: o.status })));
+      }
+      
+      console.log('📥 OrdersWall: Orders set:', orders.length, 'orders');
+      setOrders(orders);
     } catch (e) {
+      console.error('❌ OrdersWall: Error fetching orders:', e);
       toast({ title: 'Erreur', description: 'Impossible de charger les commandes', variant: 'destructive' });
     }
   };
 
   const fetchDrivers = async () => {
     try {
+      console.log('🚗 OrdersWall: Fetching drivers...');
       const response = await deliveryService.getDeliveryDrivers();
-      setDrivers(response.data.data?.deliveryDrivers || []);
+      console.log('🚗 OrdersWall: Drivers response:', response);
+      const drivers = response.data.data?.deliveryDrivers || [];
+      console.log('🚗 OrdersWall: Drivers set:', drivers.length, 'drivers');
+      setDrivers(drivers);
     } catch (e) {
-      // silent
+      console.error('❌ OrdersWall: Error fetching drivers:', e);
     }
   };
 
@@ -489,7 +519,7 @@ const NotificationCard = ({
   onComplete,
   onCancel,
 }: NotifProps) => {
-  const v = statusVisual[order.status];
+  const v = statusVisual[order.status] || defaultStatusVisual;
   const isDone = order.status === 'delivered' || order.status === 'cancelled';
 
   return (
