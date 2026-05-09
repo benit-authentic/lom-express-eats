@@ -129,6 +129,7 @@ const Dashboard = () => {
       // Jouer le son de notification
       playNotificationSound();
       
+      // Optimistically prepend the new order so UI updates immediately
       setOrders((prev) => [order, ...prev]);
       toast({
         title: '🔔 Nouvelle commande !',
@@ -136,6 +137,9 @@ const Dashboard = () => {
       });
       // Refresh stats
       fetchStats();
+      // Ensure orders list is consistent with server (in case of shape differences)
+      // We don't await here to avoid blocking the UI thread
+      fetchOrders();
     };
 
     const handleOrderUpdate = (data: OrderStatusUpdate) => {

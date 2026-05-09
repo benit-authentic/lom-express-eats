@@ -212,6 +212,7 @@ const OrdersWall = () => {
     else socket.on('connect', onConnect);
 
     const handleNewOrder = (order: Order) => {
+      // Optimistically prepend for immediate feedback
       setOrders((prev) => [order, ...prev]);
       setHighlightId(order._id);
       setTimeout(() => setHighlightId((id) => (id === order._id ? null : id)), 6000);
@@ -220,6 +221,9 @@ const OrdersWall = () => {
         title: '🔔 Nouvelle commande !',
         description: `${order.customer?.name || 'Client'} — ${formatItems(order)}`,
       });
+      // Also refetch orders to ensure list is in sync with backend (fixes cases
+      // where the server returns a slightly different shape or ordering)
+      fetchOrders();
     };
 
     const handleOrderUpdate = (data: OrderStatusUpdate) => {
