@@ -179,19 +179,22 @@ const DeliveryDetails = () => {
     <div className="min-h-screen bg-background pb-6">
       {/* Header */}
       <header className="sticky top-0 z-50 glass border-b border-border">
-        <div className="container flex items-center gap-4 h-16">
-          <Link
-            to="/delivery-dashboard"
-            className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-          <div>
-            <h1 className="font-bold text-foreground">{order.orderNumber}</h1>
-            <p className="text-xs text-muted-foreground">
-              {order.status === 'ready' ? 'Prête à livrer' : order.status === 'delivering' ? 'En livraison' : 'Livrée'}
-            </p>
+        <div className="container flex items-center justify-between h-16">
+          <div className="flex items-center gap-4">
+            <Link
+              to="/delivery-dashboard"
+              className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <div>
+              <h1 className="font-bold text-foreground">{order.orderNumber}</h1>
+              <p className="text-xs text-muted-foreground">
+                {order.status === 'ready' ? 'Prête à livrer' : order.status === 'delivering' ? 'En livraison' : 'Livrée'}
+              </p>
+            </div>
           </div>
+          <ThemeToggle />
         </div>
       </header>
 

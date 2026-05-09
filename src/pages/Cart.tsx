@@ -299,7 +299,7 @@ const Cart = () => {
   if (items.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="p-4 border-b border-border">
+        <header className="p-4 border-b border-border flex items-center justify-between">
           <Link
             to="/menu"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -307,6 +307,7 @@ const Cart = () => {
             <ArrowLeft className="h-5 w-5" />
             <span>Retour au menu</span>
           </Link>
+          <ThemeToggle />
         </header>
         <div className="flex flex-col items-center justify-center py-20">
           <div className="text-6xl mb-4">🛒</div>

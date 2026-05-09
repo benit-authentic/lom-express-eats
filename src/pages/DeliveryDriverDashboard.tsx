@@ -320,6 +320,7 @@ const DeliveryDriverDashboard = () => {
           >
             <RefreshCw className={cn('h-5 w-5', isRefreshing && 'animate-spin')} />
           </button>
+          <ThemeToggle />
         </div>
       </header>
 

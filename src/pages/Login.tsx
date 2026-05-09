@@ -108,7 +108,7 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="p-4">
+      <header className="p-4 flex items-center justify-between">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -116,6 +116,7 @@ const Login = () => {
           <ArrowLeft className="h-5 w-5" />
           <span>Retour</span>
         </Link>
+        <ThemeToggle />
       </header>
 
       {/* Main */}
