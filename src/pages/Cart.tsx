@@ -332,7 +332,7 @@ const Cart = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 glass border-b border-border">
-        <div className="container flex items-center h-16">
+        <div className="container flex items-center justify-between h-16">
           <Link
             to="/menu"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -340,10 +340,10 @@ const Cart = () => {
             <ArrowLeft className="h-5 w-5" />
             <span>Menu</span>
           </Link>
-          <h1 className="flex-1 text-center font-bold text-foreground">
+          <h1 className="absolute left-1/2 -translate-x-1/2 font-bold text-foreground">
             Finaliser la commande
           </h1>
-          <div className="w-20" />
+          <ThemeToggle />
         </div>
       </header>
 
