@@ -527,7 +527,7 @@ const NotificationCard = ({
   return (
     <li
       className={cn(
-        'group relative rounded-2xl border backdrop-blur-md p-4 sm:p-5 transition-all duration-300',
+        'group relative rounded-2xl border backdrop-blur-md p-5 sm:p-6 transition-all duration-300',
         v.bg,
         isNew && 'ring-4 ring-offset-2 ring-offset-background animate-pulse',
         isNew && v.ring
