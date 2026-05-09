@@ -28,6 +28,7 @@ import { toast } from '@/hooks/use-toast';
 import { adminService, ordersService } from '@/api';
 import { subscribeToNewOrders, subscribeToOrderUpdates, unsubscribeFromNewOrders, unsubscribeFromOrderUpdates, initSocket, joinRestaurantRoom } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 type TabType = 'overview' | 'orders' | 'menu' | 'zones' | 'users' | 'leaderboard' | 'drivers';
 type OrderFilterType = 'all' | 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
@@ -293,6 +294,7 @@ const Dashboard = () => {
             >
               <RefreshCw className={cn("h-5 w-5", isRefreshing && "animate-spin")} />
             </button>
+            <ThemeToggle />
           </div>
         </div>
       </header>

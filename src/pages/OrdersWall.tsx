@@ -30,6 +30,7 @@ import {
   unsubscribeFromOrderUpdates,
 } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   Dialog,
   DialogContent,
@@ -380,6 +381,7 @@ const OrdersWall = () => {
             <Pill label="Prêtes" value={counts.ready} color="bg-sky-500" />
             <Pill label="Livraison" value={counts.delivering} color="bg-indigo-500" />
 
+            <ThemeToggle />
             <button
               onClick={() => setSoundEnabled((s) => !s)}
               className="ml-2 p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
@@ -409,7 +411,7 @@ const OrdersWall = () => {
       </header>
 
       {/* Wall */}
-      <main className="container mx-auto px-3 sm:px-6 py-6 max-w-3xl">
+      <main className="container mx-auto px-3 sm:px-6 py-6">
         {sortedOrders.length === 0 ? (
           <div className="text-center py-24">
             <Bell className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -419,7 +421,7 @@ const OrdersWall = () => {
             </p>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {sortedOrders.map((order) => (
               <NotificationCard
                 key={order._id}
@@ -525,7 +527,7 @@ const NotificationCard = ({
   return (
     <li
       className={cn(
-        'group relative rounded-2xl border backdrop-blur-md p-4 sm:p-5 transition-all duration-300',
+        'group relative rounded-2xl border backdrop-blur-md p-5 sm:p-6 transition-all duration-300',
         v.bg,
         isNew && 'ring-4 ring-offset-2 ring-offset-background animate-pulse',
         isNew && v.ring

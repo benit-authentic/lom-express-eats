@@ -16,6 +16,7 @@ import {
   joinDeliveryDriverRoom 
 } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const DeliveryDriverDashboard = () => {
   const { token, user } = useAuthStore();
@@ -319,6 +320,7 @@ const DeliveryDriverDashboard = () => {
           >
             <RefreshCw className={cn('h-5 w-5', isRefreshing && 'animate-spin')} />
           </button>
+          <ThemeToggle />
         </div>
       </header>
 

@@ -7,6 +7,7 @@ import { CartSummary } from '@/components/CartSummary';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ordersService, zonesService } from '@/api';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 type PaymentMethod = 'cash';
 type DeliveryMode = 'gps' | 'manual';
@@ -298,7 +299,7 @@ const Cart = () => {
   if (items.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="p-4 border-b border-border">
+        <header className="p-4 border-b border-border flex items-center justify-between">
           <Link
             to="/menu"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -306,6 +307,7 @@ const Cart = () => {
             <ArrowLeft className="h-5 w-5" />
             <span>Retour au menu</span>
           </Link>
+          <ThemeToggle />
         </header>
         <div className="flex flex-col items-center justify-center py-20">
           <div className="text-6xl mb-4">🛒</div>
@@ -330,7 +332,7 @@ const Cart = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 glass border-b border-border">
-        <div className="container flex items-center h-16">
+        <div className="container flex items-center justify-between h-16">
           <Link
             to="/menu"
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -338,10 +340,10 @@ const Cart = () => {
             <ArrowLeft className="h-5 w-5" />
             <span>Menu</span>
           </Link>
-          <h1 className="flex-1 text-center font-bold text-foreground">
+          <h1 className="absolute left-1/2 -translate-x-1/2 font-bold text-foreground">
             Finaliser la commande
           </h1>
-          <div className="w-20" />
+          <ThemeToggle />
         </div>
       </header>
 
