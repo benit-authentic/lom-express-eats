@@ -7,6 +7,7 @@ import { CartSummary } from '@/components/CartSummary';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ordersService, zonesService } from '@/api';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 type PaymentMethod = 'cash';
 type DeliveryMode = 'gps' | 'manual';

@@ -7,6 +7,7 @@ import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import logoCheft from '@/assets/logo-cheft.png';
 import { authService } from '@/api';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 type AuthMode = 'login' | 'register';
 

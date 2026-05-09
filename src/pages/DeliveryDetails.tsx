@@ -6,6 +6,7 @@ import { deliveryService } from '@/api';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { generateGoogleMapsUrl } from '@/lib/geolocation';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const DeliveryDetails = () => {
   const { orderId } = useParams<{ orderId: string }>();

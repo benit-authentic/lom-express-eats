@@ -16,6 +16,7 @@ import {
   joinDeliveryDriverRoom 
 } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const DeliveryDriverDashboard = () => {
   const { token, user } = useAuthStore();
