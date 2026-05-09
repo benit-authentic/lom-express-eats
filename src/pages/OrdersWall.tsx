@@ -411,7 +411,7 @@ const OrdersWall = () => {
       </header>
 
       {/* Wall */}
-      <main className="container mx-auto px-3 sm:px-6 py-6 max-w-3xl">
+      <main className="container mx-auto px-3 sm:px-6 py-6">
         {sortedOrders.length === 0 ? (
           <div className="text-center py-24">
             <Bell className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -421,7 +421,7 @@ const OrdersWall = () => {
             </p>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {sortedOrders.map((order) => (
               <NotificationCard
                 key={order._id}
