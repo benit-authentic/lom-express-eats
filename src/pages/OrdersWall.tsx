@@ -30,6 +30,7 @@ import {
   unsubscribeFromOrderUpdates,
 } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   Dialog,
   DialogContent,
