@@ -381,6 +381,7 @@ const OrdersWall = () => {
             <Pill label="Prêtes" value={counts.ready} color="bg-sky-500" />
             <Pill label="Livraison" value={counts.delivering} color="bg-indigo-500" />
 
+            <ThemeToggle />
             <button
               onClick={() => setSoundEnabled((s) => !s)}
               className="ml-2 p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
