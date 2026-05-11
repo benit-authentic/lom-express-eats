@@ -181,8 +181,8 @@ const Index = () => {
                       />
                     </div>
                   ) : (
-                    <div className="text-5xl md:text-6xl mb-4 transition-transform duration-300 group-hover:scale-110">
-                      🍽️
+                    <div className="flex items-center justify-center w-full aspect-square mb-4 bg-muted rounded-lg transition-transform duration-300 group-hover:scale-110">
+                      <Utensils className="h-16 w-16 text-muted-foreground" />
                     </div>
                   )}
                   <h4 className="font-semibold text-foreground mb-1 line-clamp-2">{item.name}</h4>
