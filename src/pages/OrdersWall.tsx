@@ -501,12 +501,18 @@ const OrdersWall = () => {
   );
 };
 
-const Pill = ({ label, value, color }: { label: string; value: number; color: string }) => (
-  <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-xs">
+const Pill = ({ label, value, color, active, onClick }: { label: string; value: number; color: string; active?: boolean; onClick?: () => void }) => (
+  <button
+    onClick={onClick}
+    className={cn(
+      'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all active:scale-95',
+      active ? 'bg-foreground text-background ring-2 ring-foreground/30' : 'bg-muted hover:bg-muted/70'
+    )}
+  >
     <span className={cn('h-2 w-2 rounded-full', color)} />
-    <span className="text-muted-foreground">{label}</span>
-    <span className="font-bold text-foreground">{value}</span>
-  </div>
+    <span className={active ? 'opacity-80' : 'text-muted-foreground'}>{label}</span>
+    <span className={cn('font-bold', !active && 'text-foreground')}>{value}</span>
+  </button>
 );
 
 interface NotifProps {
