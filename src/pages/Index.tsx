@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Clock, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, CreditCard, MapPin, Sparkles, Star, Utensils, UtensilsCrossed, Zap } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { useAuthStore } from '@/stores/authStore';
 import { menuService, MenuItem } from '@/api/menu.service';
