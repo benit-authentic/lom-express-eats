@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Clock, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, CreditCard, MapPin, Sparkles, Star, Utensils, UtensilsCrossed, Zap } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { useAuthStore } from '@/stores/authStore';
 import { menuService, MenuItem } from '@/api/menu.service';
@@ -9,22 +9,22 @@ import logoCheft from '@/assets/logo-cheft.png';
 
 const features = [
   {
-    icon: '🍲',
+    icon: <UtensilsCrossed className="h-8 w-8 text-primary" />,
     title: 'Cuisine locale',
     description: 'Les meilleurs plats préparés avec passion par CHEF T',
   },
   {
-    icon: '⚡',
+    icon: <Zap className="h-8 w-8 text-primary" />,
     title: 'Livraison rapide',
     description: 'Livré en 30 min ou moins dans tout Lomé',
   },
   {
-    icon: '💳',
+    icon: <CreditCard className="h-8 w-8 text-primary" />,
     title: 'Paiement facile',
     description: 'Cash ou Mobile Money, vous choisissez',
   },
   {
-    icon: '⭐',
+    icon: <Star className="h-8 w-8 text-primary" />,
     title: 'Points fidélité',
     description: 'Gagnez des points à chaque commande',
   },
@@ -181,8 +181,8 @@ const Index = () => {
                       />
                     </div>
                   ) : (
-                    <div className="text-5xl md:text-6xl mb-4 transition-transform duration-300 group-hover:scale-110">
-                      🍽️
+                    <div className="flex items-center justify-center w-full aspect-square mb-4 bg-muted rounded-lg transition-transform duration-300 group-hover:scale-110">
+                      <Utensils className="h-16 w-16 text-muted-foreground" />
                     </div>
                   )}
                   <h4 className="font-semibold text-foreground mb-1 line-clamp-2">{item.name}</h4>
