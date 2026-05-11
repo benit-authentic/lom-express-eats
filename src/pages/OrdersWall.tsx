@@ -382,10 +382,11 @@ const OrdersWall = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <Pill label="Nouvelles" value={counts.pending} color="bg-emerald-500" />
-            <Pill label="En prépa" value={counts.accepted} color="bg-amber-500" />
-            <Pill label="Prêtes" value={counts.ready} color="bg-sky-500" />
-            <Pill label="Livraison" value={counts.delivering} color="bg-indigo-500" />
+            <Pill label="Toutes" value={orders.length} color="bg-foreground" active={filter === 'all'} onClick={() => setFilter('all')} />
+            <Pill label="Nouvelles" value={counts.pending} color="bg-emerald-500" active={filter === 'pending'} onClick={() => setFilter(filter === 'pending' ? 'all' : 'pending')} />
+            <Pill label="En prépa" value={counts.accepted} color="bg-amber-500" active={filter === 'accepted'} onClick={() => setFilter(filter === 'accepted' ? 'all' : 'accepted')} />
+            <Pill label="Prêtes" value={counts.ready} color="bg-sky-500" active={filter === 'ready'} onClick={() => setFilter(filter === 'ready' ? 'all' : 'ready')} />
+            <Pill label="Livraison" value={counts.delivering} color="bg-indigo-500" active={filter === 'delivering'} onClick={() => setFilter(filter === 'delivering' ? 'all' : 'delivering')} />
 
             <ThemeToggle />
             <button
