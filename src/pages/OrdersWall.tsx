@@ -340,12 +340,13 @@ const OrdersWall = () => {
   const sortedOrders = useMemo(() => {
     const order = ['pending', 'accepted', 'ready', 'delivering', 'delivered', 'cancelled'] as OrderStatus[];
     const rank = (s: OrderStatus) => order.indexOf(s);
-    return [...orders].sort((a, b) => {
+    const filtered = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
+    return [...filtered].sort((a, b) => {
       const r = rank(a.status) - rank(b.status);
       if (r !== 0) return r;
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [orders]);
+  }, [orders, filter]);
 
   const counts = useMemo(() => {
     return {
