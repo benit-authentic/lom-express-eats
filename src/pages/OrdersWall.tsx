@@ -150,6 +150,7 @@ const OrdersWall = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [assignFor, setAssignFor] = useState<Order | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<OrderStatus | 'all'>('all');
   const soundEnabledRef = useRef(true);
 
   useEffect(() => {
