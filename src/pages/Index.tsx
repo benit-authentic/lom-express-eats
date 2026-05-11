@@ -9,22 +9,22 @@ import logoCheft from '@/assets/logo-cheft.png';
 
 const features = [
   {
-    icon: '🍲',
+    icon: <UtensilsCrossed className="h-8 w-8 text-primary" />,
     title: 'Cuisine locale',
     description: 'Les meilleurs plats préparés avec passion par CHEF T',
   },
   {
-    icon: '⚡',
+    icon: <Zap className="h-8 w-8 text-primary" />,
     title: 'Livraison rapide',
     description: 'Livré en 30 min ou moins dans tout Lomé',
   },
   {
-    icon: '💳',
+    icon: <CreditCard className="h-8 w-8 text-primary" />,
     title: 'Paiement facile',
     description: 'Cash ou Mobile Money, vous choisissez',
   },
   {
-    icon: '⭐',
+    icon: <Star className="h-8 w-8 text-primary" />,
     title: 'Points fidélité',
     description: 'Gagnez des points à chaque commande',
   },
