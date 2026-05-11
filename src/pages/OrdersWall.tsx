@@ -150,6 +150,7 @@ const OrdersWall = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [assignFor, setAssignFor] = useState<Order | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<OrderStatus | 'all'>('all');
   const soundEnabledRef = useRef(true);
 
   useEffect(() => {
@@ -339,12 +340,13 @@ const OrdersWall = () => {
   const sortedOrders = useMemo(() => {
     const order = ['pending', 'accepted', 'ready', 'delivering', 'delivered', 'cancelled'] as OrderStatus[];
     const rank = (s: OrderStatus) => order.indexOf(s);
-    return [...orders].sort((a, b) => {
+    const filtered = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
+    return [...filtered].sort((a, b) => {
       const r = rank(a.status) - rank(b.status);
       if (r !== 0) return r;
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [orders]);
+  }, [orders, filter]);
 
   const counts = useMemo(() => {
     return {
@@ -380,10 +382,11 @@ const OrdersWall = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <Pill label="Nouvelles" value={counts.pending} color="bg-emerald-500" />
-            <Pill label="En prépa" value={counts.accepted} color="bg-amber-500" />
-            <Pill label="Prêtes" value={counts.ready} color="bg-sky-500" />
-            <Pill label="Livraison" value={counts.delivering} color="bg-indigo-500" />
+            <Pill label="Toutes" value={orders.length} color="bg-foreground" active={filter === 'all'} onClick={() => setFilter('all')} />
+            <Pill label="Nouvelles" value={counts.pending} color="bg-emerald-500" active={filter === 'pending'} onClick={() => setFilter(filter === 'pending' ? 'all' : 'pending')} />
+            <Pill label="En prépa" value={counts.accepted} color="bg-amber-500" active={filter === 'accepted'} onClick={() => setFilter(filter === 'accepted' ? 'all' : 'accepted')} />
+            <Pill label="Prêtes" value={counts.ready} color="bg-sky-500" active={filter === 'ready'} onClick={() => setFilter(filter === 'ready' ? 'all' : 'ready')} />
+            <Pill label="Livraison" value={counts.delivering} color="bg-indigo-500" active={filter === 'delivering'} onClick={() => setFilter(filter === 'delivering' ? 'all' : 'delivering')} />
 
             <ThemeToggle />
             <button
@@ -498,12 +501,18 @@ const OrdersWall = () => {
   );
 };
 
-const Pill = ({ label, value, color }: { label: string; value: number; color: string }) => (
-  <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-xs">
+const Pill = ({ label, value, color, active, onClick }: { label: string; value: number; color: string; active?: boolean; onClick?: () => void }) => (
+  <button
+    onClick={onClick}
+    className={cn(
+      'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all active:scale-95',
+      active ? 'bg-foreground text-background ring-2 ring-foreground/30' : 'bg-muted hover:bg-muted/70'
+    )}
+  >
     <span className={cn('h-2 w-2 rounded-full', color)} />
-    <span className="text-muted-foreground">{label}</span>
-    <span className="font-bold text-foreground">{value}</span>
-  </div>
+    <span className={active ? 'opacity-80' : 'text-muted-foreground'}>{label}</span>
+    <span className={cn('font-bold', !active && 'text-foreground')}>{value}</span>
+  </button>
 );
 
 interface NotifProps {
