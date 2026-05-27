@@ -208,8 +208,8 @@ const OrdersWall = () => {
 
     const socket = initSocket(token);
 
-    const onConnect = () => joinRestaurantRoom(ownerId);
-    if (socket.connected) joinRestaurantRoom(ownerId);
+    const onConnect = async () => await joinRestaurantRoom();
+    if (socket.connected) joinRestaurantRoom();
     else socket.on('connect', onConnect);
 
     const handleNewOrder = (order: Order) => {

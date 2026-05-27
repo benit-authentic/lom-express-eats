@@ -10,6 +10,7 @@ import Menu from "./pages/Menu";
 import Cart from "./pages/Cart";
 import MyOrders from "./pages/MyOrders";
 import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import DeliveryDriverDashboard from "./pages/DeliveryDriverDashboard";
 import DeliveryDetails from "./pages/DeliveryDetails";
 import OrdersWall from "./pages/OrdersWall";
@@ -49,6 +50,14 @@ const App = () => (
             element={
               <ProtectedRoute requireRole="restaurant">
                 <OrdersWall />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin" 
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminDashboard />
               </ProtectedRoute>
             } 
           />

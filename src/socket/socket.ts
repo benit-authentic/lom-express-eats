@@ -105,16 +105,50 @@ export const unsubscribeFromOrderUpdates = (callback: (data: OrderStatusUpdate) 
 };
 
 /**
- * Join restaurant room to receive new orders
+ * Récupérer l'ID du restaurant depuis le backend
  */
-export const joinRestaurantRoom = (restaurantId: string): void => {
+export const getRestaurantId = async (): Promise<string | null> => {
+  try {
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+    console.log('🔄 Appel fetch vers:', `${API_URL}/restaurant`);
+    const response = await fetch(`${API_URL}/restaurant`);
+    const data = await response.json();
+    console.log('📦 Réponse getRestaurantId:', data);
+    
+    if (data.success && data.data?.restaurant?.id) {
+      console.log('🏪 Restaurant ID récupéré:', data.data.restaurant.id);
+      return data.data.restaurant.id;
+    }
+    
+    console.warn('⚠️ Impossible de récupérer l\'ID du restaurant');
+    console.warn('   Réponse:', data);
+    return null;
+  } catch (error) {
+    console.error('❌ Erreur lors de la récupération de l\'ID du restaurant:', error);
+    return null;
+  }
+};
+
+/**
+ * Join restaurant room to receive new orders
+ * Récupère automatiquement l'ID du restaurant depuis le backend
+ */
+export const joinRestaurantRoom = async (): Promise<void> => {
   if (!socket) {
     console.error('Socket not initialized');
     return;
   }
   
+  // Récupérer l'ID du restaurant depuis le backend
+  const restaurantId = await getRestaurantId();
+  
+  if (!restaurantId) {
+    console.error('❌ Impossible de rejoindre la salle restaurant: ID manquant');
+    return;
+  }
+  
   socket.emit('joinRestaurant', restaurantId);
-  console.log(`🏪 Joined restaurant room: restaurant-${restaurantId}`);
+  console.log(`🏪 Joined restaurant room: restaurant-owner-${restaurantId}`);
 };
 
 /**

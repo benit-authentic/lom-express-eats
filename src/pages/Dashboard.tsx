@@ -104,20 +104,16 @@ const Dashboard = () => {
     console.log('🔌 Initializing WebSocket for restaurant owner...');
     const socket = initSocket(token);
     
-    console.log('🏪 Owner ID (user ID):', ownerId);
-    
     // Attendre que le socket soit connecté avant de rejoindre la room
-    const onConnect = () => {
+    const onConnect = async () => {
       console.log('✅ Socket connected, joining restaurant owner room...');
-      console.log('👤 Joining room for owner:', ownerId);
-      joinRestaurantRoom(ownerId);
+      await joinRestaurantRoom();
     };
 
     // Si déjà connecté, rejoindre immédiatement
     if (socket.connected) {
       console.log('✅ Socket already connected, joining restaurant owner room...');
-      console.log('👤 Joining room for owner:', ownerId);
-      joinRestaurantRoom(ownerId);
+      joinRestaurantRoom();
     } else {
       console.log('⏳ Waiting for socket connection...');
       socket.on('connect', onConnect);

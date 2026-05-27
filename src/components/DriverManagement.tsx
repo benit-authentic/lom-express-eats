@@ -26,6 +26,35 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+const getLocalTogoPhone = (phone: string) => {
+  const digitsOnly = phone.replace(/\D/g, '');
+
+  if (digitsOnly.startsWith('00228') && digitsOnly.length >= 13) {
+    return digitsOnly.slice(5, 13);
+  }
+
+  if (digitsOnly.startsWith('228') && digitsOnly.length >= 11) {
+    return digitsOnly.slice(3, 11);
+  }
+
+  if (digitsOnly.length > 8) {
+    return digitsOnly.slice(-8);
+  }
+
+  return digitsOnly.slice(0, 8);
+};
+
+const formatTogoPhoneDisplay = (phone: string) => {
+  const localPhone = getLocalTogoPhone(phone);
+  const formattedGroups = localPhone.match(/.{1,2}/g) || [];
+  return `+228 ${formattedGroups.join(' ')}`.trim();
+};
+
+const toTogoPhoneHref = (phone: string) => {
+  const localPhone = getLocalTogoPhone(phone);
+  return `+228${localPhone}`;
+};
+
 const DriverManagement = () => {
   const [drivers, setDrivers] = useState<DeliveryDriver[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -168,7 +197,7 @@ const DriverManagement = () => {
     setDriverToEdit(driver);
     setEditFormData({
       name: driver.name,
-      phone: driver.phone,
+      phone: getLocalTogoPhone(driver.phone),
       password: '', // Laisser vide, sera mis à jour seulement si rempli
     });
     setEditErrors({});
@@ -211,14 +240,19 @@ const DriverManagement = () => {
         updateData.password = editFormData.password;
       }
 
-      await deliveryService.updateDeliveryDriver(driverToEdit._id, updateData);
+      const response = await deliveryService.updateDeliveryDriver(driverToEdit._id, updateData);
+      const updatedDriver = response.data.data?.deliveryDriver || response.data.deliveryDriver || response.data;
       
-      // Mettre à jour localement
-      setDrivers(prev => prev.map(d => 
-        d._id === driverToEdit._id 
-          ? { ...d, name: editFormData.name, phone: editFormData.phone }
-          : d
-      ));
+      // Mettre à jour localement avec la réponse normalisée du backend si disponible
+      if (updatedDriver?._id) {
+        setDrivers(prev => prev.map(d => (d._id === driverToEdit._id ? { ...d, ...updatedDriver } : d)));
+      } else {
+        setDrivers(prev => prev.map(d => 
+          d._id === driverToEdit._id 
+            ? { ...d, name: editFormData.name, phone: `+228${editFormData.phone}` }
+            : d
+        ));
+      }
 
       toast({
         title: '✅ Livreur modifié',
@@ -417,8 +451,8 @@ const DriverManagement = () => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                   <Phone className="h-4 w-4 text-muted-foreground" />
-                  <a href={`tel:${driver.phone}`} className="text-foreground hover:text-primary">
-                    {driver.phone}
+                  <a href={`tel:${toTogoPhoneHref(driver.phone)}`} className="text-foreground hover:text-primary">
+                    {formatTogoPhoneDisplay(driver.phone)}
                   </a>
                 </div>
 
