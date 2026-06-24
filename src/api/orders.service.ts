@@ -19,7 +19,7 @@ export interface CreateOrderData {
 }
 
 export interface UpdateOrderStatusData {
-  status: 'pending' | 'accepted' | 'ready' | 'delivering' | 'delivered' | 'cancelled';
+  status: 'pending' | 'ready' | 'delivering' | 'delivered' | 'cancelled';
 }
 
 // Orders Service
@@ -65,6 +65,14 @@ export const ordersService = {
   },
 
   /**
+   * Mark order as ready (Restaurant/Admin)
+   */
+  markAsReady: async (id: string) => {
+    const response = await api.patch(`/orders/${id}/ready`);
+    return response.data;
+  },
+
+  /**
    * Cancel an order
    */
   cancelOrder: async (id: string) => {
@@ -89,11 +97,18 @@ export const ordersService = {
   },
 
   /**
-   * Assign a delivery driver to an order (Restaurant/Admin)
-   * Best-effort: tries common endpoint shapes
+   * Assign driver to order (Restaurant/Admin)
    */
   assignDriver: async (orderId: string, driverId: string) => {
     const response = await api.patch(`/orders/${orderId}/assign-driver`, { driverId });
+    return response.data;
+  },
+
+  /**
+   * Assign driver and start delivery (Restaurant/Admin)
+   */
+  assignDriverAndStartDelivery: async (orderId: string, driverId: string) => {
+    const response = await api.patch(`/orders/${orderId}/assign-driver-and-start`, { driverId });
     return response.data;
   },
 };

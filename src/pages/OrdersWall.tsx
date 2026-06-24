@@ -21,6 +21,8 @@ import { cn } from '@/lib/utils';
 import { playNotificationSound } from '@/lib/notification-sound';
 import { toast } from '@/hooks/use-toast';
 import { ordersService, deliveryService } from '@/api';
+import { normalizeOrder, normalizeOrders } from '@/lib/orders';
+import { AssignDriverDialog } from '@/components/AssignDriverDialog';
 import {
   initSocket,
   joinRestaurantRoom,
@@ -31,13 +33,6 @@ import {
 } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
 
 /**
  * Wall view — Notification-style real-time order list.
@@ -45,8 +40,6 @@ import {
  *
  * Color codes (semantic tokens via Tailwind classes):
  *  - pending      → vert (nouvelle commande)
- *  - accepted     → orange (acceptée / en préparation)
- *  - ready        → bleu (prête, à attribuer)
  *  - delivering   → violet/indigo (en livraison)
  *  - delivered    → gris (terminée)
  *  - cancelled    → rouge (annulée)
@@ -70,21 +63,13 @@ const statusVisual: Record<OrderStatus, StatusVisual> = {
     dot: 'bg-emerald-500',
     text: 'text-emerald-700 dark:text-emerald-300',
   },
-  accepted: {
-    label: 'EN PRÉPARATION',
-    emoji: '🍳',
-    bg: 'bg-amber-500/15 dark:bg-amber-500/20 border-amber-500/40',
-    ring: 'ring-amber-500/60',
-    dot: 'bg-amber-500',
-    text: 'text-amber-700 dark:text-amber-300',
-  },
   ready: {
     label: 'PRÊTE',
-    emoji: '🎯',
-    bg: 'bg-sky-500/15 dark:bg-sky-500/20 border-sky-500/40',
-    ring: 'ring-sky-500/60',
-    dot: 'bg-sky-500',
-    text: 'text-sky-700 dark:text-sky-300',
+    emoji: '✅',
+    bg: 'bg-blue-500/15 dark:bg-blue-500/20 border-blue-500/40',
+    ring: 'ring-blue-500/60',
+    dot: 'bg-blue-500',
+    text: 'text-blue-700 dark:text-blue-300',
   },
   delivering: {
     label: 'EN LIVRAISON',
@@ -162,14 +147,14 @@ const OrdersWall = () => {
       console.log('📥 OrdersWall: Fetching orders...');
       const response = await ordersService.getOrders();
       console.log('📥 OrdersWall: Response received:', response);
-      const orders = response.data?.orders || [];
+      const orders = normalizeOrders(response.data?.orders || []);
       
       // Log les statuts uniques pour debug
       const statuses = new Set(orders.map(o => o.status));
       console.log('📥 OrdersWall: Statuts trouvés:', Array.from(statuses));
       
       // Log les commandes avec statut invalide
-      const invalidOrders = orders.filter(o => !['pending', 'accepted', 'ready', 'delivering', 'delivered', 'cancelled'].includes(o.status));
+      const invalidOrders = orders.filter(o => !['pending', 'ready', 'delivering', 'delivered', 'cancelled'].includes(o.status));
       if (invalidOrders.length > 0) {
         console.warn('⚠️ OrdersWall: Commandes avec statut invalide:', invalidOrders.map(o => ({ id: o._id, status: o.status })));
       }
@@ -214,7 +199,7 @@ const OrdersWall = () => {
 
     const handleNewOrder = (order: Order) => {
       // Optimistically prepend for immediate feedback
-      setOrders((prev) => [order, ...prev]);
+      setOrders((prev) => [normalizeOrder(order), ...prev]);
       setHighlightId(order._id);
       setTimeout(() => setHighlightId((id) => (id === order._id ? null : id)), 6000);
       if (soundEnabledRef.current) playNotificationSound();
@@ -250,6 +235,29 @@ const OrdersWall = () => {
     return () => clearInterval(i);
   }, []);
 
+  const handleMarkReady = async (orderId: string) => {
+    try {
+      const response = await ordersService.markAsReady(orderId);
+      const updatedOrder = normalizeOrder(response.data.order);
+      
+      setOrders((prev) =>
+        prev.map((o) =>
+          o._id === orderId ? updatedOrder : o
+        )
+      );
+      
+      toast({ 
+        title: 'Commande prête !', 
+        description: 'Les livreurs ont été notifiés' 
+      });
+    } catch (error) {
+      const msg = error instanceof Error && 'response' in error
+        ? (error as { response?: { data?: { message?: string } } }).response?.data?.message
+        : "Impossible de marquer la commande comme prête";
+      toast({ title: 'Erreur', description: msg, variant: 'destructive' });
+    }
+  };
+
   const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
     try {
       await ordersService.updateOrderStatus(orderId, { status: newStatus });
@@ -267,49 +275,21 @@ const OrdersWall = () => {
 
   const handleAssignDriver = async (driver: DeliveryDriver) => {
     if (!assignFor) return;
-    const order = assignFor;
+
     try {
-      await ordersService.assignDriver(order._id, driver._id);
+      const response = await ordersService.assignDriverAndStartDelivery(assignFor._id, driver._id);
+      const updatedOrder = normalizeOrder(response.data?.order);
+
       setOrders((prev) =>
-        prev.map((o) =>
-          o._id === order._id
-            ? {
-                ...o,
-                status: 'delivering',
-                deliveryDriver: { _id: driver._id, name: driver.name, phone: driver.phone },
-              }
-            : o
-        )
+        prev.map((o) => (o._id === assignFor._id ? updatedOrder : o))
       );
-      toast({ title: '✅ Livreur attribué', description: `${driver.name} prend la commande` });
+
+      toast({ 
+        title: 'Livreur assigné et livraison commencée !', 
+        description: `${driver.name} prend la commande` 
+      });
       setAssignFor(null);
     } catch (error) {
-      // Fallback: marquer simplement "delivering"
-      const status = (error as { response?: { status?: number } })?.response?.status;
-      if (status === 404 || status === 405) {
-        try {
-          await ordersService.updateOrderStatus(order._id, { status: 'delivering' });
-          setOrders((prev) =>
-            prev.map((o) =>
-              o._id === order._id
-                ? {
-                    ...o,
-                    status: 'delivering',
-                    deliveryDriver: { _id: driver._id, name: driver.name, phone: driver.phone },
-                  }
-                : o
-            )
-          );
-          toast({
-            title: 'Commande envoyée',
-            description: `Confiée à ${driver.name} (mode manuel)`,
-          });
-          setAssignFor(null);
-          return;
-        } catch {
-          // fall-through
-        }
-      }
       const msg = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
         || "Impossible d'attribuer le livreur";
       toast({ title: 'Erreur', description: msg, variant: 'destructive' });
@@ -338,7 +318,7 @@ const OrdersWall = () => {
 
   // Sort: actives en haut (par statut puis date), terminées en bas
   const sortedOrders = useMemo(() => {
-    const order = ['pending', 'accepted', 'ready', 'delivering', 'delivered', 'cancelled'] as OrderStatus[];
+    const order = ['pending', 'ready', 'delivering', 'delivered', 'cancelled'] as OrderStatus[];
     const rank = (s: OrderStatus) => order.indexOf(s);
     const filtered = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
     return [...filtered].sort((a, b) => {
@@ -351,7 +331,6 @@ const OrdersWall = () => {
   const counts = useMemo(() => {
     return {
       pending: orders.filter((o) => o.status === 'pending').length,
-      accepted: orders.filter((o) => o.status === 'accepted').length,
       ready: orders.filter((o) => o.status === 'ready').length,
       delivering: orders.filter((o) => o.status === 'delivering').length,
     };
@@ -384,8 +363,7 @@ const OrdersWall = () => {
           <div className="flex items-center gap-2">
             <Pill label="Toutes" value={orders.length} color="bg-foreground" active={filter === 'all'} onClick={() => setFilter('all')} />
             <Pill label="Nouvelles" value={counts.pending} color="bg-emerald-500" active={filter === 'pending'} onClick={() => setFilter(filter === 'pending' ? 'all' : 'pending')} />
-            <Pill label="En prépa" value={counts.accepted} color="bg-amber-500" active={filter === 'accepted'} onClick={() => setFilter(filter === 'accepted' ? 'all' : 'accepted')} />
-            <Pill label="Prêtes" value={counts.ready} color="bg-sky-500" active={filter === 'ready'} onClick={() => setFilter(filter === 'ready' ? 'all' : 'ready')} />
+            <Pill label="Prêtes" value={counts.ready} color="bg-blue-500" active={filter === 'ready'} onClick={() => setFilter(filter === 'ready' ? 'all' : 'ready')} />
             <Pill label="Livraison" value={counts.delivering} color="bg-indigo-500" active={filter === 'delivering'} onClick={() => setFilter(filter === 'delivering' ? 'all' : 'delivering')} />
 
             <ThemeToggle />
@@ -434,8 +412,7 @@ const OrdersWall = () => {
                 key={order._id}
                 order={order}
                 isNew={highlightId === order._id}
-                onAccept={() => handleStatusChange(order._id, 'accepted')}
-                onReady={() => handleStatusChange(order._id, 'ready')}
+                onMarkReady={() => handleMarkReady(order._id)}
                 onAssign={() => setAssignFor(order)}
                 onComplete={() => handleStatusChange(order._id, 'delivered')}
                 onCancel={() => handleStatusChange(order._id, 'cancelled')}
@@ -445,58 +422,13 @@ const OrdersWall = () => {
         )}
       </main>
 
-      {/* Driver assignment dialog */}
-      <Dialog open={!!assignFor} onOpenChange={(o) => !o && setAssignFor(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Attribuer à un livreur</DialogTitle>
-            <DialogDescription>
-              {assignFor
-                ? `Commande #${assignFor.orderNumber} — ${assignFor.customer?.name || 'Client'}`
-                : ''}
-            </DialogDescription>
-          </DialogHeader>
-
-          {drivers.length === 0 ? (
-            <div className="text-center py-8">
-              <Truck className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">
-                Aucun livreur enregistré. Ajoutez-en depuis le dashboard.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-              {drivers.map((d) => (
-                <button
-                  key={d._id}
-                  onClick={() => handleAssignDriver(d)}
-                  className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-left"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-                      {d.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-foreground truncate">{d.name}</p>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Phone className="h-3 w-3" />
-                        {d.phone}
-                      </p>
-                    </div>
-                  </div>
-                  <Truck className="h-5 w-5 text-primary shrink-0" />
-                </button>
-              ))}
-            </div>
-          )}
-
-          <p className="text-xs text-muted-foreground pt-2 border-t border-border">
-            💡 Astuce : si vous ne souhaitez pas attribuer manuellement, marquez simplement la
-            commande comme « Prête » — les livreurs disponibles la verront et pourront la prendre
-            eux-mêmes.
-          </p>
-        </DialogContent>
-      </Dialog>
+      <AssignDriverDialog
+        order={assignFor}
+        drivers={drivers}
+        open={!!assignFor}
+        onOpenChange={(open) => !open && setAssignFor(null)}
+        onAssign={handleAssignDriver}
+      />
     </div>
   );
 };
@@ -518,8 +450,7 @@ const Pill = ({ label, value, color, active, onClick }: { label: string; value: 
 interface NotifProps {
   order: Order;
   isNew: boolean;
-  onAccept: () => void;
-  onReady: () => void;
+  onMarkReady: () => void;
   onAssign: () => void;
   onComplete: () => void;
   onCancel: () => void;
@@ -528,8 +459,7 @@ interface NotifProps {
 const NotificationCard = ({
   order,
   isNew,
-  onAccept,
-  onReady,
+  onMarkReady,
   onAssign,
   onComplete,
   onCancel,
@@ -601,26 +531,22 @@ const NotificationCard = ({
       {/* actions */}
       {!isDone && (
         <div className="mt-3 flex flex-wrap gap-2">
+          {/* Pour les commandes en attente : deux options */}
           {order.status === 'pending' && (
             <>
-              <ActionBtn onClick={onAccept} variant="primary" icon={<ChefHat className="h-4 w-4" />}>
-                Prévenir la cuisine
+              <ActionBtn onClick={onMarkReady} variant="primary" icon={<CheckCircle2 className="h-4 w-4" />}>
+                Marquer prêt
               </ActionBtn>
-              <ActionBtn onClick={onCancel} variant="ghost-danger" icon={<X className="h-4 w-4" />}>
-                Refuser
+              <ActionBtn onClick={onAssign} variant="primary" icon={<Truck className="h-4 w-4" />}>
+                Attribuer livreur
               </ActionBtn>
             </>
           )}
 
-          {order.status === 'accepted' && (
-            <ActionBtn onClick={onReady} variant="primary" icon={<CheckCircle2 className="h-4 w-4" />}>
-              C'est prêt
-            </ActionBtn>
-          )}
-
-          {order.status === 'ready' && (
+          {/* Pour les commandes prêtes : attribuer livreur */}
+          {order.status === 'ready' && !order.assignedDriver && (
             <ActionBtn onClick={onAssign} variant="primary" icon={<Truck className="h-4 w-4" />}>
-              Attribuer à un livreur
+              Attribuer livreur
             </ActionBtn>
           )}
 

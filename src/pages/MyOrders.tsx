@@ -7,6 +7,7 @@ import { Order, OrderStatus } from '@/types';
 import { ordersService } from '@/api';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { normalizeOrders } from '@/lib/orders';
 import { playNotificationSound } from '@/lib/notification-sound';
 import { subscribeToOrderUpdates, unsubscribeFromOrderUpdates, initSocket, joinCustomerRoom } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
@@ -22,7 +23,7 @@ const MyOrders = () => {
   const fetchOrders = async () => {
     try {
       const response = await ordersService.getMyOrders();
-      setOrders(response.data.orders || []);
+      setOrders(normalizeOrders(response.data.orders || []));
     } catch (error) {
       console.error('Error fetching orders:', error);
       toast({

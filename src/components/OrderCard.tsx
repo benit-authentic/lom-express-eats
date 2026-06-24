@@ -1,4 +1,4 @@
-import { Clock, MapPin, Phone, ChevronRight, FileText, Loader2 } from 'lucide-react';
+import { Clock, MapPin, Phone, ChevronRight, FileText, Loader2, Truck } from 'lucide-react';
 import { Order, OrderStatus } from '@/types';
 import { cn } from '@/lib/utils';
 import { adminService } from '@/api';
@@ -8,30 +8,39 @@ import { useState } from 'react';
 interface OrderCardProps {
   order: Order;
   onStatusChange?: (orderId: string, newStatus: OrderStatus) => void;
+  onAssignDriver?: (orderId: string) => void;
   showActions?: boolean;
   onClick?: () => void;
-  isClientView?: boolean;  // Nouveau: pour affichage simplifié côté client
+  isClientView?: boolean;
 }
 
 const statusConfig: Record<OrderStatus, { label: string; class: string; icon: string }> = {
   pending: { label: 'En attente', class: 'status-pending', icon: '⏳' },
-  accepted: { label: 'Acceptée', class: 'status-accepted', icon: '✅' },
-  ready: { label: 'Prête', class: 'status-ready', icon: '🎯' },
+  ready: { label: 'Prête', class: 'status-ready', icon: '✅' },
   delivering: { label: 'En livraison', class: 'status-delivering', icon: '🛵' },
   delivered: { label: 'Livrée', class: 'status-delivered', icon: '✨' },
   cancelled: { label: 'Annulée', class: 'status-cancelled', icon: '❌' },
 };
 
 const nextStatus: Record<OrderStatus, OrderStatus | null> = {
-  pending: 'accepted',
-  accepted: 'ready',
-  ready: 'delivering',
+  pending: null,
+  ready: null,
   delivering: 'delivered',
   delivered: null,
   cancelled: null,
 };
 
-export const OrderCard = ({ order, onStatusChange, showActions = false, onClick, isClientView = false }: OrderCardProps) => {
+interface OrderCardProps {
+  order: Order;
+  onStatusChange?: (orderId: string, newStatus: OrderStatus) => void;
+  onMarkReady?: (orderId: string) => void;
+  onAssignDriver?: (orderId: string) => void;
+  showActions?: boolean;
+  onClick?: () => void;
+  isClientView?: boolean;
+}
+
+export const OrderCard = ({ order, onStatusChange, onMarkReady, onAssignDriver, showActions = false, onClick, isClientView = false }: OrderCardProps) => {
   const [isExporting, setIsExporting] = useState(false);
   const status = statusConfig[order.status];
   const next = nextStatus[order.status];
@@ -152,6 +161,21 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
             )}
           </div>
         </div>
+
+        {!isClientView && order.deliveryDriver && (
+          <div className="flex items-center gap-2 text-sm bg-indigo-500/10 rounded-lg px-3 py-2.5">
+            <Truck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <span className="font-medium text-foreground">{order.deliveryDriver.name}</span>
+            <span className="text-muted-foreground">•</span>
+            <a
+              href={`tel:${order.deliveryDriver.phone}`}
+              className="text-primary font-medium hover:underline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {order.deliveryDriver.phone}
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Total & Actions */}
@@ -168,7 +192,7 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap justify-end">
           {showActions && (
             <button
               onClick={handleExportPDF}
@@ -184,6 +208,65 @@ export const OrderCard = ({ order, onStatusChange, showActions = false, onClick,
             </button>
           )}
           
+          {/* Boutons pour les commandes en attente */}
+          {showActions && order.status === 'pending' && (
+            <>
+              {onMarkReady && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMarkReady(order._id);
+                  }}
+                  className={cn(
+                    "px-4 py-2.5 rounded-xl font-bold transition-all",
+                    "bg-gradient-to-r from-blue-600 to-blue-500 text-white",
+                    "hover:shadow-lg hover:scale-105 active:scale-95",
+                    "flex items-center gap-2"
+                  )}
+                >
+                  ✅ Marquer prêt
+                </button>
+              )}
+              {onAssignDriver && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAssignDriver(order._id);
+                  }}
+                  className={cn(
+                    "px-4 py-2.5 rounded-xl font-bold transition-all",
+                    "bg-gradient-to-r from-green-600 to-green-500 text-white",
+                    "hover:shadow-lg hover:scale-105 active:scale-95",
+                    "flex items-center gap-2"
+                  )}
+                >
+                  <Truck className="h-4 w-4" />
+                  Attribuer livreur
+                </button>
+              )}
+            </>
+          )}
+
+          {/* Boutons pour les commandes prêtes */}
+          {showActions && order.status === 'ready' && !order.assignedDriver && onAssignDriver && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onAssignDriver(order._id);
+              }}
+              className={cn(
+                "px-4 py-2.5 rounded-xl font-bold transition-all",
+                "bg-gradient-to-r from-green-600 to-green-500 text-white",
+                "hover:shadow-lg hover:scale-105 active:scale-95",
+                "flex items-center gap-2"
+              )}
+            >
+              <Truck className="h-4 w-4" />
+              Attribuer livreur
+            </button>
+          )}
+
+          {/* Bouton "Marquer livrée" pour les commandes en livraison */}
           {showActions && next && onStatusChange && (
             <button
               onClick={(e) => {

@@ -16,22 +16,24 @@ import {
   Monitor,
 } from 'lucide-react';
 import { OrderCard } from '@/components/OrderCard';
+import { AssignDriverDialog } from '@/components/AssignDriverDialog';
 import { MenuManagement } from '@/components/MenuManagement';
 import { ZonesManagement } from '@/components/ZonesManagement';
 import { UsersManagement } from '@/components/UsersManagement';
 import { LeaderboardView } from '@/components/LeaderboardView';
 import DriverManagement from '@/components/DriverManagement';
-import { Order, OrderStatus, DashboardStats, OrderStatusUpdate } from '@/types';
+import { Order, OrderStatus, DashboardStats, OrderStatusUpdate, DeliveryDriver } from '@/types';
 import { cn } from '@/lib/utils';
+import { normalizeOrder, normalizeOrders } from '@/lib/orders';
 import { playNotificationSound } from '@/lib/notification-sound';
 import { toast } from '@/hooks/use-toast';
-import { adminService, ordersService } from '@/api';
+import { adminService, ordersService, deliveryService } from '@/api';
 import { subscribeToNewOrders, subscribeToOrderUpdates, unsubscribeFromNewOrders, unsubscribeFromOrderUpdates, initSocket, joinRestaurantRoom } from '@/socket/socket';
 import { useAuthStore } from '@/stores/authStore';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 type TabType = 'overview' | 'orders' | 'menu' | 'zones' | 'users' | 'leaderboard' | 'drivers';
-type OrderFilterType = 'all' | 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
+type OrderFilterType = 'all' | 'pending' | 'ready' | 'delivering' | 'completed';
 
 const Dashboard = () => {
   const { token, user } = useAuthStore();
@@ -41,6 +43,8 @@ const Dashboard = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [assignFor, setAssignFor] = useState<Order | null>(null);
+  const [drivers, setDrivers] = useState<DeliveryDriver[]>([]);
 
   // Fetch dashboard stats
   const fetchStats = async () => {
@@ -61,7 +65,7 @@ const Dashboard = () => {
   const fetchOrders = async () => {
     try {
       const response = await ordersService.getOrders();
-      setOrders(response.data.orders || []);
+      setOrders(normalizeOrders(response.data.orders || []));
     } catch (error) {
       console.error('Error fetching orders:', error);
       toast({
@@ -72,11 +76,20 @@ const Dashboard = () => {
     }
   };
 
+  const fetchDrivers = async () => {
+    try {
+      const response = await deliveryService.getDeliveryDrivers();
+      setDrivers(response.data.data?.deliveryDrivers || []);
+    } catch (error) {
+      console.error('Error fetching drivers:', error);
+    }
+  };
+
   // Initial data load
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
-      await Promise.all([fetchStats(), fetchOrders()]);
+      await Promise.all([fetchStats(), fetchOrders(), fetchDrivers()]);
       setIsLoading(false);
     };
 
@@ -126,7 +139,7 @@ const Dashboard = () => {
       playNotificationSound();
       
       // Optimistically prepend the new order so UI updates immediately
-      setOrders((prev) => [order, ...prev]);
+      setOrders((prev) => [normalizeOrder(order), ...prev]);
       toast({
         title: '🔔 Nouvelle commande !',
         description: `Commande ${order.orderNumber} de ${order.customer?.name || 'Client'}`,
@@ -174,7 +187,6 @@ const Dashboard = () => {
       
       const statusLabels: Record<OrderStatus, string> = {
         pending: 'en attente',
-        accepted: 'acceptée',
         ready: 'prête',
         delivering: 'en livraison',
         delivered: 'livrée',
@@ -198,15 +210,67 @@ const Dashboard = () => {
     }
   };
 
+  const handleMarkReady = async (orderId: string) => {
+    try {
+      const response = await ordersService.markAsReady(orderId);
+      const updatedOrder = normalizeOrder(response.data.order);
+      
+      setOrders((prev) =>
+        prev.map((order) =>
+          order._id === orderId ? updatedOrder : order
+        )
+      );
+      
+      toast({
+        title: 'Commande prête !',
+        description: 'Les livreurs ont été notifiés',
+      });
+    } catch (error) {
+      const msg = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
+        || "Impossible de marquer la commande comme prête";
+      toast({ title: 'Erreur', description: msg, variant: 'destructive' });
+    }
+  };
+
+  const handleAssignDriverRequest = (orderId: string) => {
+    const order = orders.find((o) => o._id === orderId);
+    if (order) {
+      setAssignFor(order);
+    }
+  };
+
+  const handleAssignDriver = async (driver: DeliveryDriver) => {
+    if (!assignFor) return;
+
+    try {
+      // Utiliser le nouveau flux pour les commandes en attente
+      const response = await ordersService.assignDriverAndStartDelivery(assignFor._id, driver._id);
+      const updatedOrder = normalizeOrder(response.data?.order);
+
+      setOrders((prev) =>
+        prev.map((o) => (o._id === assignFor._id ? updatedOrder : o))
+      );
+
+      toast({
+        title: 'Livreur assigné et livraison commencée !',
+        description: `${driver.name} prend la commande #${assignFor.orderNumber}`,
+      });
+      setAssignFor(null);
+    } catch (error) {
+      const msg = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
+        || "Impossible d'attribuer le livreur";
+      toast({ title: 'Erreur', description: msg, variant: 'destructive' });
+    }
+  };
+
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    await Promise.all([fetchStats(), fetchOrders()]);
+    await Promise.all([fetchStats(), fetchOrders(), fetchDrivers()]);
     setIsRefreshing(false);
     toast({ title: 'Données actualisées' });
   };
 
   const pendingOrders = orders.filter((o) => o.status === 'pending');
-  const acceptedOrders = orders.filter((o) => o.status === 'accepted');
   const readyOrders = orders.filter((o) => o.status === 'ready');
   const deliveringOrders = orders.filter((o) => o.status === 'delivering');
   const completedOrders = orders.filter((o) => ['delivered', 'cancelled'].includes(o.status));
@@ -215,23 +279,21 @@ const Dashboard = () => {
   const getFilteredOrders = () => {
     switch (orderFilter) {
       case 'pending': return pendingOrders;
-      case 'accepted': return acceptedOrders;
       case 'ready': return readyOrders;
       case 'delivering': return deliveringOrders;
       case 'completed': return completedOrders;
       case 'all':
       default:
-        return [...pendingOrders, ...acceptedOrders, ...readyOrders, ...deliveringOrders];
+        return [...pendingOrders, ...readyOrders, ...deliveringOrders];
     }
   };
 
   const filteredOrders = getFilteredOrders();
 
   const orderFilterButtons = [
-    { id: 'all' as const, label: 'Toutes', count: pendingOrders.length + acceptedOrders.length + readyOrders.length + deliveringOrders.length, emoji: '📦' },
+    { id: 'all' as const, label: 'Toutes', count: pendingOrders.length + readyOrders.length + deliveringOrders.length, emoji: '📦' },
     { id: 'pending' as const, label: 'En attente', count: pendingOrders.length, emoji: '⏳' },
-    { id: 'accepted' as const, label: 'Acceptées', count: acceptedOrders.length, emoji: '✅' },
-    { id: 'ready' as const, label: 'Prêtes', count: readyOrders.length, emoji: '🎯' },
+    { id: 'ready' as const, label: 'Prêtes', count: readyOrders.length, emoji: '✅' },
     { id: 'delivering' as const, label: 'En livraison', count: deliveringOrders.length, emoji: '🛵' },
     { id: 'completed' as const, label: 'Terminées', count: completedOrders.length, emoji: '✨' },
   ];
@@ -245,7 +307,7 @@ const Dashboard = () => {
 
   const tabs = [
     { id: 'overview' as const, label: 'Vue d\'ensemble', icon: LayoutDashboard },
-    { id: 'orders' as const, label: 'Commandes', icon: ShoppingBag, badge: pendingOrders.length + acceptedOrders.length + readyOrders.length + deliveringOrders.length },
+    { id: 'orders' as const, label: 'Commandes', icon: ShoppingBag, badge: pendingOrders.length + deliveringOrders.length },
     { id: 'menu' as const, label: 'Menu', icon: UtensilsCrossed },
     { id: 'zones' as const, label: 'Zones', icon: MapPin },
     { id: 'users' as const, label: 'Utilisateurs', icon: Users },
@@ -377,9 +439,27 @@ const Dashboard = () => {
                       key={order._id}
                       order={order}
                       showActions
-                      onStatusChange={handleStatusChange}
+                      onMarkReady={handleMarkReady}
+                      onAssignDriver={handleAssignDriverRequest}
                     />
                   ))}
+                  {readyOrders.length > 0 && (
+                    <div className="mt-6">
+                      <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
+                        ✅ Commandes prêtes ({readyOrders.length})
+                      </h2>
+                      <div className="space-y-4">
+                        {readyOrders.map((order) => (
+                          <OrderCard
+                            key={order._id}
+                            order={order}
+                            showActions
+                            onAssignDriver={handleAssignDriverRequest}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -427,6 +507,8 @@ const Dashboard = () => {
                     order={order}
                     showActions={order.status !== 'delivered' && order.status !== 'cancelled'}
                     onStatusChange={handleStatusChange}
+                    onMarkReady={order.status === 'pending' ? handleMarkReady : undefined}
+                    onAssignDriver={['pending', 'ready'].includes(order.status) ? handleAssignDriverRequest : undefined}
                   />
                 ))}
               </div>
@@ -476,6 +558,14 @@ const Dashboard = () => {
           </div>
         )}
       </main>
+
+      <AssignDriverDialog
+        order={assignFor}
+        drivers={drivers}
+        open={!!assignFor}
+        onOpenChange={(open) => !open && setAssignFor(null)}
+        onAssign={handleAssignDriver}
+      />
     </div>
   );
 };
