@@ -186,7 +186,7 @@
   .status-pending { @apply bg-warning/15 text-warning; }
   .status-accepted { @apply bg-secondary/15 text-secondary; }
   .status-preparing { @apply bg-primary/15 text-primary; }
-  .status-ready { @apply bg-blue-500/15 text-blue-600; }
+  .status-ready { @apply bg-accent/15 text-accent; }
   .status-delivering { @apply bg-accent text-accent-foreground; }
   .status-delivered { @apply bg-success/15 text-success; }
   .status-cancelled { @apply bg-destructive/15 text-destructive; }
