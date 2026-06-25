@@ -202,9 +202,9 @@ const DeliveryDetails = () => {
         {/* Status */}
         <div className={cn(
           'p-4 rounded-xl border-2',
-          order.status === 'ready' && 'bg-orange-50 border-orange-200',
-          order.status === 'delivering' && 'bg-blue-50 border-blue-200',
-          order.status === 'delivered' && 'bg-green-50 border-green-200'
+          order.status === 'ready' && 'bg-warning/10 border-warning/20',
+          order.status === 'delivering' && 'bg-accent/10 border-accent/20',
+          order.status === 'delivered' && 'bg-success/10 border-success/20'
         )}>
           <p className="text-center font-semibold">
             {order.status === 'ready' && '📦 Commande prête à livrer'}
@@ -250,7 +250,7 @@ const DeliveryDetails = () => {
             {order.deliveryAddress.gpsCoordinates && (
               <button
                 onClick={openGoogleMaps}
-                className="w-full py-2.5 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
               >
                 <Navigation className="h-4 w-4" />
                 Ouvrir l'itinéraire dans Google Maps
@@ -351,7 +351,7 @@ const DeliveryDetails = () => {
             <button
               onClick={handleCompleteDelivery}
               disabled={isCompleting}
-              className="w-full py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3 bg-success text-success-foreground rounded-xl font-bold hover:bg-success/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isCompleting ? (
                 <>

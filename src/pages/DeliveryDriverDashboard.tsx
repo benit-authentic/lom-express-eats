@@ -233,9 +233,9 @@ const DeliveryDriverDashboard = () => {
 
           {/* Bouton Google Maps */}
           {hasGPS && (
-            <button
+          <button
               onClick={handleOpenMaps}
-              className="flex items-center gap-2 w-full py-2 px-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors"
+              className="flex items-center gap-2 w-full py-2 px-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors"
             >
               <Navigation className="h-4 w-4" />
               <span>Ouvrir l'itinéraire dans Google Maps</span>
