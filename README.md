@@ -11,23 +11,21 @@
 
 ---
 
-## 📋 Table des matières
+## Table des matières
 
-- [À propos](#-à-propos)
-- [Fonctionnalités](#-fonctionnalités)
-- [Technologies](#-technologies)
-- [Prérequis](#-prérequis)
-- [Installation](#-installation)
-- [Configuration](#-configuration)
-- [Scripts disponibles](#-scripts-disponibles)
-- [Structure du projet](#-structure-du-projet)
-- [API & WebSocket](#-api--websocket)
-- [Contribution](#-contribution)
-- [License](#-license)
+- [À propos](#à-propos)
+- [Fonctionnalités](#fonctionnalités)
+- [Technologies](#technologies)
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Scripts disponibles](#scripts-disponibles)
+- [Structure du projet](#structure-du-projet)
+- [API & WebSocket](#api--websocket)
+- [Contribution](#contribution)
+- [Licence](#licence)
 
----
-
-## 🎯 À propos
+## À propos
 
 **Lom Express Eats** est une solution web de commande et de livraison de repas, pensée pour être personnalisée et déployée indépendamment par différents restaurants. Ce dépôt contient le frontend d'un socle applicatif réutilisable : commandes, menus, clients, suivi des livraisons en temps réel et fidélité.
 
@@ -43,50 +41,50 @@ Chaque déploiement est configuré pour le restaurant concerné et se connecte �
 
 ---
 
-## ✨ Fonctionnalités
+## Fonctionnalités
 
-### 🛒 Côté Client
+### Côté client
 
-- 🍕 **Menu interactif** avec catégories et filtres
-- 🛍️ **Panier intelligent** avec calcul automatique des frais de livraison
-- 📍 **Livraison GPS** ou sélection manuelle de zone
-- 📱 **Suivi en temps réel** des commandes avec notifications sonores
-- 🗺️ **Tracking GPS du livreur** (position mise à jour toutes les 5 min)
-- ⭐ **Programme de fidélité** avec accumulation de points
-- 🔔 **Notifications WebSocket** instantanées
+- **Menu interactif** avec catégories et filtres
+- **Panier intelligent** avec calcul automatique des frais de livraison
+- **Livraison GPS** ou sélection manuelle de zone
+- **Suivi en temps réel** des commandes avec notifications sonores
+- **Suivi GPS du livreur** (position mise à jour toutes les 5 min)
+- **Programme de fidélité** avec accumulation de points
+- **Notifications WebSocket** instantanées
 
-### 🏪 Côté Restaurant/Admin
+### Côté restaurant et administration
 
-- 📊 **Dashboard complet** avec statistiques (CA, commandes, clients)
-- 🍽️ **Gestion du menu** (CRUD items, disponibilité, images Cloudinary)
-- 📦 **Gestion des commandes** avec workflow (pending → accepted → ready → delivering → delivered)
-- 🗺️ **Gestion des zones** de livraison avec tarifs personnalisés
-- 👥 **Modération utilisateurs** (ban/unban, statistiques)
-- 🚚 **Gestion des livreurs** (création comptes, liste des drivers)
-- 🏆 **Leaderboard** du programme de fidélité avec réinitialisation saisonnière
-- 📄 **Export PDF** des commandes
-- 🔔 **Alertes sonores** pour nouvelles commandes
+- **Tableau de bord** avec statistiques (CA, commandes, clients)
+- **Gestion du menu** (CRUD des plats, disponibilité, images Cloudinary)
+- **Gestion des commandes** avec workflow (pending → accepted → ready → delivering → delivered)
+- **Gestion des zones** de livraison avec tarifs personnalisés
+- **Modération des utilisateurs** (ban/unban, statistiques)
+- **Gestion des livreurs** (création de comptes, liste des chauffeurs)
+- **Classement fidélité** avec réinitialisation saisonnière
+- **Export PDF** des commandes
+- **Alertes sonores** pour les nouvelles commandes
 
-### 🚚 Côté Livreur (Nouveau !)
+### Côté livreur
 
-- 📋 **Dashboard livreur** avec commandes disponibles et en cours
-- ✋ **Prise de commande** en self-service (FIFO - First In First Out)
-- 📍 **GPS tracking automatique** (toutes les 5 minutes pendant livraison)
-- 🗺️ **Navigation Google Maps** intégrée avec itinéraire
-- 📞 **Contact client** (téléphone clickable)
-- 🔔 **Notifications temps réel** (nouvelles commandes, commandes prises)
-- 🎯 **Workflow complet** : prendre → démarrer → livrer
+- **Tableau de bord** avec commandes disponibles et en cours
+- **Prise de commande** en libre-service (FIFO - First In First Out)
+- **Suivi GPS automatique** (toutes les 5 minutes pendant la livraison)
+- **Navigation Google Maps** avec itinéraire
+- **Contact client** (numéro de téléphone cliquable)
+- **Notifications en temps réel** (nouvelles commandes, commandes prises)
+- **Workflow complet** : prendre → démarrer → livrer
 
-### 🔐 Sécurité & Auth
+### Sécurité et authentification
 
-- 🔑 **Authentification JWT** avec refresh tokens
-- 👤 **4 rôles** : `client`, `restaurant`, `admin`, `delivery-driver`
-- 🛡️ **Routes protégées** avec vérification de rôle
-- 🔒 **Persistance** du state d'authentification (Zustand + localStorage)
+- **Authentification JWT** avec refresh tokens
+- **4 rôles** : `client`, `restaurant`, `admin`, `delivery-driver`
+- **Routes protégées** avec vérification de rôle
+- **Persistance** de l'état d'authentification (Zustand + localStorage)
 
 ---
 
-## 🛠️ Technologies
+## Technologies
 
 ### Frontend
 
@@ -113,7 +111,7 @@ Chaque déploiement est configuré pour le restaurant concerné et se connecte �
 
 ---
 
-## 📦 Prérequis
+## Prérequis
 
 - **Node.js** >= 18.x ([installer avec nvm](https://github.com/nvm-sh/nvm))
 - **npm** >= 9.x
@@ -121,7 +119,7 @@ Chaque déploiement est configuré pour le restaurant concerné et se connecte �
 
 ---
 
-## 🚀 Installation
+## Installation
 
 ### 1. Cloner le repository
 
@@ -156,15 +154,15 @@ L'application sera accessible sur **http://localhost:5173**
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 ### Variables d'environnement
 
 | Variable | Description | Requis | Défaut |
 |----------|-------------|--------|--------|
-| `VITE_API_URL` | URL de l'API backend | ✅ | `http://localhost:5000/api` |
-| `VITE_SOCKET_URL` | URL du serveur Socket.io | ✅ | `http://localhost:5000` |
-| `VITE_API_TIMEOUT` | Timeout des requêtes API (ms) | ❌ | `10000` |
+| `VITE_API_URL` | URL de l'API backend | Oui | `http://localhost:5000/api` |
+| `VITE_SOCKET_URL` | URL du serveur Socket.io | Oui | `http://localhost:5000` |
+| `VITE_API_TIMEOUT` | Timeout des requêtes API (ms) | Non | `10000` |
 
 ### Comptes de test
 
@@ -181,7 +179,7 @@ Configuré dans le backend
 
 ---
 
-## 📜 Scripts disponibles
+## Scripts disponibles
 
 ```bash
 # Développement avec hot reload
@@ -208,7 +206,7 @@ npm run test:coverage
 
 ---
 
-## 📁 Structure du projet
+## Structure du projet
 
 ```
 lom-express-eats/
@@ -274,7 +272,7 @@ lom-express-eats/
 
 ---
 
-## 🔌 API & WebSocket
+## API et WebSocket
 
 ### API REST Endpoints
 
@@ -318,7 +316,7 @@ Les événements WebSocket sont émis par l'API du backend associé :
 
 ---
 
-## 👨‍💻 Contribution
+## Contribution
 
 Les contributions sont les bienvenues ! Veuillez suivre ces étapes :
 
@@ -337,20 +335,17 @@ Les contributions sont les bienvenues ! Veuillez suivre ces étapes :
 
 ---
 
-## 📄 License
+## Licence
 
 Ce dépôt ne contient pas de fichier de licence. Sa visibilité publique ne constitue pas une autorisation de réutilisation ou de redistribution.
 
 ---
 
-## 📞 Contact & Support
+## Contact
 
 - **Issues** : [GitHub Issues](https://github.com/benit-authentic/lom-express-eats/issues)
 - **Backend associé** : [backend_lomeresto](https://github.com/benit-authentic/backend_lomeresto)
 
 ---
 
-<div align="center">
-  <p>Développé avec ❤️ pour le marché togolais</p>
-  <p>⭐ N'oubliez pas de star le projet si vous l'aimez !</p>
-</div>
+Développé pour le marché togolais.
