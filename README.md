@@ -29,7 +29,11 @@
 
 ## 🎯 À propos
 
-**Lom Express Eats** est une application web moderne de livraison de repas développée pour le marché togolais. Elle offre une expérience utilisateur fluide avec des notifications en temps réel, un système de fidélité intégré, et une gestion intelligente des zones de livraison.
+**Lom Express Eats** est une solution web de commande et de livraison de repas, pensée pour être personnalisée et déployée indépendamment par différents restaurants. Ce dépôt contient le frontend d'un socle applicatif réutilisable : commandes, menus, clients, suivi des livraisons en temps réel et fidélité.
+
+Chaque déploiement est configuré pour le restaurant concerné et se connecte à son API backend. Le backend associé est disponible dans le dépôt [backend_lomeresto](https://github.com/benit-authentic/backend_lomeresto).
+
+[Voir la démo en ligne](https://lom-express-eats.vercel.app)
 
 ### Cas d'usage
 
@@ -122,7 +126,7 @@
 ### 1. Cloner le repository
 
 ```bash
-git clone https://github.com/votre-username/lom-express-eats.git
+git clone https://github.com/benit-authentic/lom-express-eats.git
 cd lom-express-eats
 ```
 
@@ -134,16 +138,13 @@ npm install
 
 ### 3. Configurer les variables d'environnement
 
-Créez un fichier `.env` à la racine du projet :
+Copiez le modèle, puis adaptez les URL à votre environnement :
 
-```env
-# API Configuration
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
-
-# Optional: API timeout
-VITE_API_TIMEOUT=10000
+```bash
+cp .env.example .env
 ```
+
+Les variables préfixées par `VITE_` sont intégrées au code livré au navigateur : elles ne doivent contenir aucun mot de passe, clé privée ou autre secret. Le fichier `.env` local est ignoré par Git.
 
 ### 4. Démarrer le serveur de développement
 
@@ -277,7 +278,7 @@ lom-express-eats/
 
 ### API REST Endpoints
 
-Documentation complète : `.me/API_ENDPOINTS.md`
+Le frontend communique avec le backend [backend_lomeresto](https://github.com/benit-authentic/backend_lomeresto). En local, sa documentation interactive est disponible sur `http://localhost:5000/api-docs`.
 
 **Authentification**
 - `POST /api/auth/login` - Connexion
@@ -303,7 +304,7 @@ Documentation complète : `.me/API_ENDPOINTS.md`
 
 ### WebSocket Events
 
-Documentation complète : `.me/SOCKET_IO_FRONTEND_GUIDE.md`
+Les événements WebSocket sont émis par l'API du backend associé :
 
 **Salles (Rooms)**
 - `customer-{userId}` : Notifications client
@@ -338,16 +339,14 @@ Les contributions sont les bienvenues ! Veuillez suivre ces étapes :
 
 ## 📄 License
 
-Ce projet est sous license **MIT**. Voir le fichier `LICENSE` pour plus de détails.
+Ce dépôt ne contient pas de fichier de licence. Sa visibilité publique ne constitue pas une autorisation de réutilisation ou de redistribution.
 
 ---
 
 ## 📞 Contact & Support
 
-- **Issues** : [GitHub Issues](https://github.com/votre-username/lom-express-eats/issues)
-- **Documentation API** : `.me/API_ENDPOINTS.md`
-- **Guide WebSocket** : `.me/SOCKET_IO_FRONTEND_GUIDE.md`
-- **Guide Frontend** : `.me/FRONTEND_GUIDE.md`
+- **Issues** : [GitHub Issues](https://github.com/benit-authentic/lom-express-eats/issues)
+- **Backend associé** : [backend_lomeresto](https://github.com/benit-authentic/backend_lomeresto)
 
 ---
 
@@ -355,10 +354,3 @@ Ce projet est sous license **MIT**. Voir le fichier `LICENSE` pour plus de déta
   <p>Développé avec ❤️ pour le marché togolais</p>
   <p>⭐ N'oubliez pas de star le projet si vous l'aimez !</p>
 </div>
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Build the project with `npm run build` and deploy the `dist` folder to your preferred hosting service.
